@@ -1,5 +1,6 @@
 // Tela de Login — rota: /login (público)
 // Entra com e-mail e senha pela API e manda cada usuário para a tela inicial da sua role.
+// Se a página do login for recarregada (F5), passa primeiro pela Splash (isso é feito no main.jsx).
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -106,10 +107,7 @@ export default function LoginPage() {
       </div>
 
       {/* Painel ilustrativo (só decoração, não é dado da API) */}
-      <div className="hidden lg:flex w-1/2 relative overflow-hidden bg-[#1C1814] border-l border-white/10 items-center justify-center p-16">
-        <div className="splash-noise absolute inset-0 pointer-events-none" />
-        <div className="absolute -top-40 -right-32 w-[500px] h-[500px] rounded-full bg-[#F39400] blur-[140px] opacity-30 pointer-events-none" />
-        <div className="absolute -bottom-48 -left-32 w-[420px] h-[420px] rounded-full bg-[#843B0F] blur-[120px] opacity-50 pointer-events-none" />
+      <div className="hidden lg:flex w-1/2 relative overflow-hidden bg-linear-to-br from-[#1C1814] from-35% to-[#843B0F] items-center justify-center p-16">
 
         <div className="relative z-10 flex flex-col items-center text-center max-w-sm">
           <h2 className="font-serif text-3xl text-white mb-4 leading-tight">

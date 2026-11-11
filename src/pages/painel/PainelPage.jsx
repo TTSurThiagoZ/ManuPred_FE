@@ -16,6 +16,7 @@ import {
   idTecnico,
   tituloChamado,
   iniciais,
+  tipoChamado
 } from "../../utils/chamados";
 
 // Colunas do Kanban na ordem do fluxo (enums da API)
@@ -170,8 +171,8 @@ export default function PainelPage() {
                         </div>
                         <p className="font-body text-sm font-semibold text-white leading-snug mb-2">{tituloChamado(t)}</p>
                         <div className="flex flex-wrap gap-1.5 mb-3">
-                          {t.tipo && (
-                            <span className="font-body text-[11px] text-white/60 bg-white/5 rounded-full px-2 py-0.5">{t.tipo}</span>
+                          {tipoChamado(t) && (
+                            <span className="font-body text-[11px] text-white/60 bg-white/5 rounded-full px-2 py-0.5">{tipoChamado(t)}</span>
                           )}
                           {t.localizacaoProblema && (
                             <span className="font-body text-[11px] text-white/60 bg-white/5 rounded-full px-2 py-0.5">📍 {t.localizacaoProblema}</span>

@@ -20,6 +20,8 @@ import {
   codigoCurto,
   nomeTecnico,
   idTecnico,
+  tipoChamado,
+  localChamado
 } from "../../../utils/chamados";
 
 const fieldClass =
@@ -211,11 +213,11 @@ export default function ChamadoDetailPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={labelClass}>Tipo de chamado</label>
-                  <input className={readOnlyClass} value={chamado.tipo || "—"} readOnly />
+                  <input className={readOnlyClass} value={tipoChamado(chamado) || "—"} readOnly />
                 </div>
                 <div>
                   <label className={labelClass}>Localização</label>
-                  <input className={readOnlyClass} value={chamado.localizacaoProblema || "—"} readOnly />
+                  <input className={readOnlyClass} value={localChamado(chamado) || "—"} readOnly />
                 </div>
                 <div className="md:col-span-2">
                   <label className={labelClass}>Descrição do problema</label>

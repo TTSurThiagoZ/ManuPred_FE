@@ -14,6 +14,7 @@ import {
   codigoCurto,
   nomeTecnico,
   tituloChamado,
+  tipoChamado
 } from "../../utils/chamados";
 
 const fieldClass =
@@ -159,7 +160,7 @@ export default function FinalizadosPage() {
                   <span className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${meta.badge}`}>{meta.label}</span>
                 </div>
                 <div className="flex flex-wrap gap-2 mb-3">
-                  {t.tipo && <span className={chipClass}>🔧 {t.tipo}</span>}
+                  {tipoChamado(t) && <span className={chipClass}>🔧 {tipoChamado(t)}</span>}
                   {t.localizacaoProblema && <span className={chipClass}>📍 {t.localizacaoProblema}</span>}
                   {t.usuarioSolicitanteNome && <span className={chipClass}>👤 {t.usuarioSolicitanteNome}</span>}
                   {nomeTecnico(t) && <span className={chipClass}>🛠️ {nomeTecnico(t)}</span>}

@@ -88,13 +88,25 @@ export function nomeTecnico(chamado) {
 }
 
 export function idTecnico(chamado) {
-  return chamado?.tecnicoId || chamado?.tecnico?.id || null;
+  return chamado?.tecnicoResponsavelId || chamado?.tecnicoId || chamado?.tecnico?.id || null;
+}
+
+// A API manda o tipo como tipoNome (e o ícone em tipoIcone)
+export function tipoChamado(chamado) {
+  return chamado?.tipoNome || chamado?.tipo || null;
+}
+
+// Local: nome do local cadastrado; se não tiver, o texto de localização digitado
+export function localChamado(chamado) {
+  return chamado?.localNome || chamado?.localizacaoProblema || null;
 }
 
 // Título exibido no card: usa o título se existir, senão "Tipo — Local"
 export function tituloChamado(chamado) {
   if (chamado?.titulo) return chamado.titulo;
-  if (chamado?.tipo && chamado?.localizacaoProblema) return `${chamado.tipo} — ${chamado.localizacaoProblema}`;
+  const tipo = tipoChamado(chamado);
+  const local = localChamado(chamado);
+  if (tipo && local) return `${tipo} — ${local}`;
   return chamado?.descricao || "Chamado";
 }
 

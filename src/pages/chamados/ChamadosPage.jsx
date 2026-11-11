@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 
 import Layout from '../../shared/components/Layout';
 import { solicitacaoService } from '../../shared/services/solicitacaoService';
-import { getStatusMeta, isEncerrado, formatarData, codigoCurto, tituloChamado } from '../../utils/chamados';
+import { getStatusMeta, isEncerrado, formatarData, codigoCurto, tituloChamado, tipoChamado } from '../../utils/chamados';
 
 // Filtros mapeados conforme os Enums retornados pela API
 const FILTERS = [
@@ -147,9 +147,9 @@ export default function ChamadosPage() {
                 </div>
 
                 <div className="flex flex-wrap gap-2 mt-auto pt-3 border-t border-white/10">
-                  {t.tipo && (
+                  {tipoChamado(t) && (
                     <span className="font-body text-xs text-white/70 bg-white/5 rounded-full px-3 py-1">
-                      🔧 {t.tipo}
+                      🔧 {tipoChamado(t)}
                     </span>
                   )}
                   {t.localizacaoProblema && (

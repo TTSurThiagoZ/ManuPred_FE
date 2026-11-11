@@ -14,6 +14,13 @@ if ("serviceWorker" in navigator) {
   });
 }
 
+// Se a página do login foi recarregada (F5), começa pela Splash ("/"), que depois volta para o /login.
+// Só vale para o recarregamento: abrir o /login pelo endereço ou pelo botão "Sair" não passa pela Splash.
+const tipoNavegacao = performance.getEntriesByType("navigation")[0]?.type;
+if (tipoNavegacao === "reload" && window.location.pathname === "/login") {
+  window.history.replaceState(null, "", "/");
+}
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
   

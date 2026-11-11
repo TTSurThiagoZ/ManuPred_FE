@@ -1,13 +1,14 @@
 // Novo Chamado — rota: /chamados/novo (USER_ROLE e ADMIN_ROLE)
 // Formulário de abertura de chamado com foto opcional, enviado para a API em multipart.
+// Os tipos e locais vêm da API (cadastrados pelo admin).
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import Layout from "../../shared/components/Layout";
 import { useUserStore } from "../../store/user";
 import { solicitacaoService } from "../../shared/services/solicitacaoService";
-import { TIPOS, LOCAIS } from "../../utils/chamados";
+import { cadastroService } from "../../shared/services/cadastroService";
 
 const fieldClass =
   "w-full py-3 px-4 bg-[#241F1A] border border-white/10 rounded-2xl font-body text-sm text-white placeholder:text-white/30 outline-none transition focus:border-[#F39400] focus:ring-4 focus:ring-[#F39400]/10 [&>option]:bg-[#1C1814]";
@@ -18,14 +19,40 @@ const NovoChamadoPage = () => {
   const navigate = useNavigate();
   const user = useUserStore((state) => state.user); // Dados do usuário logado
 
-  const [tipo, setTipo] = useState("");
-  const [local, setLocal] = useState("");
+  const [tipos, setTipos] = useState([]); // TipoChamado[] da API
+  const [locais, setLocais] = useState([]); // Local[] da API
+  const [erroCadastros, setErroCadastros] = useState("");
+  const [cadastrosCarregados, setCadastrosCarregados] = useState(false);
+
+  const [tipoId, setTipoId] = useState("");
+  const [localId, setLocalId] = useState("");
+  const [ondeExatamente, setOndeExatamente] = useState("");
   const [descricao, setDescricao] = useState("");
   const [patrimonio, setPatrimonio] = useState("");
   const [imageUrl, setImageUrl] = useState(""); // só para a pré-visualização
   const [arquivo, setArquivo] = useState(null); // arquivo real que vai para a API
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
+
+  // Carrega os tipos de chamado e os locais cadastrados
+  useEffect(() => {
+    async function carregarCadastros() {
+      try {
+        const [listaTipos, listaLocais] = await Promise.all([
+          cadastroService.listarTipos(),
+          cadastroService.listarLocais(),
+        ]);
+        setTipos(listaTipos || []);
+        setLocais(listaLocais || []);
+      } catch (err) {
+        console.error("Erro ao carregar tipos e locais:", err);
+        setErroCadastros(err.response?.data?.message || err.message || "Erro desconhecido");
+      } finally {
+        setCadastrosCarregados(true);
+      }
+    }
+    carregarCadastros();
+  }, []);
 
   const handleImageUpload = (e) => {
     const file = e.target.files[0];
@@ -45,10 +72,13 @@ const NovoChamadoPage = () => {
     setEnviando(true);
     try {
       // Envia os dados do chamado + a foto (se tiver) para POST /api/v1/solicitacoes
+      // A API exige "localizacaoProblema": usa o detalhe digitado ou, se vazio, o nome do local escolhido
+      const nomeLocal = locais.find((l) => l.id === localId)?.nome || "";
       const novo = await solicitacaoService.criar(
         {
-          tipo,
-          localizacaoProblema: local,
+          tipoId,
+          localId: localId || null,
+          localizacaoProblema: ondeExatamente.trim() || nomeLocal,
           descricao: descricao.trim(),
           numeroPatrimonio: patrimonio.trim() || null,
         },
@@ -67,6 +97,9 @@ const NovoChamadoPage = () => {
     setImageUrl("");
     setArquivo(null);
   };
+
+  // Sem tipo cadastrado não dá para abrir chamado (a API exige o tipoId)
+  const semTipos = cadastrosCarregados && !erroCadastros && tipos.length === 0;
 
   return (
     <Layout>
@@ -87,6 +120,19 @@ const NovoChamadoPage = () => {
           </div>
         )}
 
+        {erroCadastros && (
+          <div className="mb-6 p-4 bg-red-500/10 border border-red-400/20 text-red-300 rounded-2xl text-sm font-body">
+            Não foi possível carregar os tipos e locais: {erroCadastros}
+          </div>
+        )}
+
+        {semTipos && (
+          <div className="mb-6 p-4 bg-[#F39400]/10 border border-[#F39400]/20 text-white/80 rounded-2xl text-sm font-body flex items-start gap-3">
+            <span className="material-symbols-outlined text-[#F39400] text-[18px] mt-0.5">info</span>
+            Ainda não há tipos de chamado cadastrados no sistema. Um administrador precisa cadastrá-los antes de abrir chamados.
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="bg-[#1C1814] rounded-2xl border border-white/10 p-6 md:p-8">
           <p className={sectionLabelClass}>Dados do solicitante</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
@@ -104,17 +150,38 @@ const NovoChamadoPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
               <label htmlFor="tipo" className={labelClass}>Tipo de chamado</label>
-              <select id="tipo" className={fieldClass} value={tipo} onChange={(e) => setTipo(e.target.value)} required>
-                <option value="">Selecione...</option>
-                {TIPOS.map((t) => <option key={t}>{t}</option>)}
+              <select id="tipo" className={fieldClass} value={tipoId} onChange={(e) => setTipoId(e.target.value)} required disabled={semTipos}>
+                <option value="">{semTipos ? "Nenhum tipo cadastrado" : "Selecione..."}</option>
+                {tipos.map((t) => (
+                  <option key={t.id} value={t.id}>{t.icone ? `${t.icone} ${t.nome}` : t.nome}</option>
+                ))}
               </select>
             </div>
             <div>
-              <label htmlFor="local" className={labelClass}>Localização</label>
-              <select id="local" className={fieldClass} value={local} onChange={(e) => setLocal(e.target.value)} required>
-                <option value="">Selecione...</option>
-                {LOCAIS.map((l) => <option key={l}>{l}</option>)}
+              <label htmlFor="local" className={labelClass}>
+                Local cadastrado <span className="text-white/40 font-normal">(opcional)</span>
+              </label>
+              <select id="local" className={fieldClass} value={localId} onChange={(e) => setLocalId(e.target.value)} disabled={locais.length === 0}>
+                <option value="">{locais.length === 0 ? "Nenhum local cadastrado" : "Selecione..."}</option>
+                {locais.map((l) => (
+                  <option key={l.id} value={l.id}>{l.nome}</option>
+                ))}
               </select>
+            </div>
+            <div className="md:col-span-2">
+              {/* Obrigatório quando não escolhe um local da lista (a API exige a localização) */}
+              <label htmlFor="onde" className={labelClass}>
+                {localId ? "Onde exatamente?" : "Onde é o problema?"}{" "}
+                {localId && <span className="text-white/40 font-normal">(opcional)</span>}
+              </label>
+              <input
+                id="onde"
+                className={fieldClass}
+                placeholder={localId ? "Ex: perto da janela, ao lado do quadro" : "Ex: Sala 12, 2º andar"}
+                value={ondeExatamente}
+                onChange={(e) => setOndeExatamente(e.target.value)}
+                required={!localId}
+              />
             </div>
             <div className="md:col-span-2">
               <label htmlFor="descricao" className={labelClass}>Descrição do problema</label>
@@ -182,7 +249,7 @@ const NovoChamadoPage = () => {
             </button>
             <button
               type="submit"
-              disabled={enviando}
+              disabled={enviando || semTipos}
               className="font-body text-sm font-semibold bg-[#F39400] text-[#241F1A] rounded-2xl px-6 py-3 shadow-sm hover:bg-[#F39400]/90 transition-colors disabled:opacity-50 cursor-pointer"
             >
               {enviando ? "Enviando..." : "Enviar chamado"}
