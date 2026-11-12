@@ -26,8 +26,8 @@ export default function OAuth2Page() {
   }, [searchParams, navigate, fetchMe]);
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-[#241F1A]">
-      <p className="font-body text-sm text-white/50">Entrando...</p>
+    <div className="min-h-screen w-full flex items-center justify-center bg-[#FAF7F2]">
+      <p className="font-body text-sm text-[#241F1A]/50">Entrando...</p>
     </div>
   );
 }

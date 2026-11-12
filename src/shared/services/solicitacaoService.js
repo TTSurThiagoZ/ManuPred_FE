@@ -14,6 +14,13 @@ export const solicitacaoService = {
     return response.data; // PageSolicitacaoResponseDTO
   },
 
+  // GET /api/v1/solicitacoes/relatorios?inicio=...&fim=...
+  // Retorna { totalChamados, tempoMedioResolucaoDias, tipoMaisFrequente, tipoMaisFrequenteQtd, rejeitados, percentualRejeitados }
+  relatorio: async (params = {}) => {
+    const response = await api.get('/api/v1/solicitacoes/relatorios', { params });
+    return response.data; // RelatorioDTO
+  },
+
   // GET /api/v1/solicitacoes/{id}
   buscarPorId: async (id) => {
     const response = await api.get(`/api/v1/solicitacoes/${id}`);

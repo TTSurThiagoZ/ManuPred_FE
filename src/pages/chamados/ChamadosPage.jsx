@@ -71,8 +71,8 @@ export default function ChamadosPage() {
         {/* Cabeçalho */}
         <div className="flex flex-col md:flex-row justify-between md:items-end gap-6 w-full">
           <div>
-            <h1 className="font-serif text-4xl text-white mb-2">Meus Chamados</h1>
-            <p className="font-body text-sm text-white/50">
+            <h1 className="font-serif text-4xl text-[#241F1A] mb-2">Meus Chamados</h1>
+            <p className="font-body text-sm text-[#241F1A]/50">
               Acompanhe o andamento das suas solicitações de manutenção.
             </p>
           </div>
@@ -88,11 +88,11 @@ export default function ChamadosPage() {
         {/* Erro ao carregar */}
         {erro && (
           <div className="bg-red-500/10 border border-red-400/20 rounded-2xl px-5 py-4">
-            <p className="font-body text-sm text-red-200 font-semibold mb-1">Não foi possível carregar os chamados</p>
-            <p className="font-body text-xs text-red-300/80 mb-3">{erro}</p>
+            <p className="font-body text-sm text-red-700 font-semibold mb-1">Não foi possível carregar os chamados</p>
+            <p className="font-body text-xs text-red-600/80 mb-3">{erro}</p>
             <button
               onClick={carregarChamados}
-              className="font-body text-xs font-semibold text-red-200 border border-red-400/30 rounded-full px-3 py-1.5 hover:bg-red-500/10 transition-colors cursor-pointer"
+              className="font-body text-xs font-semibold text-red-700 border border-red-400/30 rounded-full px-3 py-1.5 hover:bg-red-500/10 transition-colors cursor-pointer"
             >
               Tentar de novo
             </button>
@@ -108,7 +108,7 @@ export default function ChamadosPage() {
               className={`px-4 py-2 rounded-full font-body text-sm transition-colors cursor-pointer ${
                 filter === f.key
                   ? "bg-[#F39400] text-[#241F1A] font-semibold"
-                  : "bg-[#1C1814] text-white/60 border border-white/10 hover:bg-white/5"
+                  : "bg-white text-[#241F1A]/60 border border-[#241F1A]/10 hover:bg-[#241F1A]/5"
               }`}
             >
               {f.label} <span className="opacity-60">({counts[f.key] ?? 0})</span>
@@ -126,7 +126,7 @@ export default function ChamadosPage() {
               <article
                 key={t.id}
                 onClick={() => navigate(`/chamados/${t.id}`)}
-                className={`bg-[#1C1814] rounded-2xl border border-white/10 p-6 flex flex-col gap-4 transition-all cursor-pointer ${
+                className={`bg-white rounded-2xl border border-[#241F1A]/10 p-6 flex flex-col gap-4 transition-all cursor-pointer ${
                   done ? "opacity-60 hover:opacity-100" : "hover:border-[#F39400]/40 hover:-translate-y-0.5"
                 }`}
               >
@@ -134,32 +134,32 @@ export default function ChamadosPage() {
                   <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${meta.badge}`}>
                     {meta.label}
                   </span>
-                  <span className="font-body text-xs text-white/40 shrink-0">
+                  <span className="font-body text-xs text-[#241F1A]/40 shrink-0">
                     {formatarData(t.dataAbertura)}
                   </span>
                 </div>
 
                 <div>
-                  <h2 className={`font-serif text-lg text-white leading-snug mb-1 ${done ? "line-through decoration-white/30" : ""}`}>
+                  <h2 className={`font-serif text-lg text-[#241F1A] leading-snug mb-1 ${done ? "line-through decoration-[#241F1A]/30" : ""}`}>
                     {tituloChamado(t)}
                   </h2>
-                  <p className="font-body text-sm text-white/50 line-clamp-2">{t.descricao}</p>
+                  <p className="font-body text-sm text-[#241F1A]/50 line-clamp-2">{t.descricao}</p>
                 </div>
 
-                <div className="flex flex-wrap gap-2 mt-auto pt-3 border-t border-white/10">
+                <div className="flex flex-wrap gap-2 mt-auto pt-3 border-t border-[#241F1A]/10">
                   {tipoChamado(t) && (
-                    <span className="font-body text-xs text-white/70 bg-white/5 rounded-full px-3 py-1">
+                    <span className="font-body text-xs text-[#241F1A]/70 bg-[#241F1A]/5 rounded-full px-3 py-1">
                       🔧 {tipoChamado(t)}
                     </span>
                   )}
                   {t.localizacaoProblema && (
-                    <span className="font-body text-xs text-white/70 bg-white/5 rounded-full px-3 py-1">
+                    <span className="font-body text-xs text-[#241F1A]/70 bg-[#241F1A]/5 rounded-full px-3 py-1">
                       📍 {t.localizacaoProblema}
                     </span>
                   )}
                 </div>
 
-                <p className="font-body text-[11px] text-white/40">
+                <p className="font-body text-[11px] text-[#241F1A]/40">
                   #{codigoCurto(t.id)} · aberto por {t.usuarioSolicitanteNome || "Solicitante"}
                 </p>
               </article>
@@ -168,8 +168,8 @@ export default function ChamadosPage() {
 
           {/* Estado Vazio */}
           {carregado && !erro && visibleTickets.length === 0 && (
-            <div className="col-span-full border border-dashed border-white/15 rounded-2xl p-12 text-center">
-              <p className="font-body text-sm text-white/50">Nenhum chamado encontrado para este filtro.</p>
+            <div className="col-span-full border border-dashed border-[#241F1A]/15 rounded-2xl p-12 text-center">
+              <p className="font-body text-sm text-[#241F1A]/50">Nenhum chamado encontrado para este filtro.</p>
             </div>
           )}
         </div>

@@ -1,4 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" width="1254" height="1254">
-  <rect width="1254" height="1254" rx="90" ry="90" fill="#e3890a"/>
-  <path d="M 898,246 L 878,240 L 864,238 L 835,239 L 814,244 L 802,249 L 776,265 L 766,274 L 752,291 L 740,314 L 735,330 L 732,351 L 733,371 L 737,390 L 425,703 L 389,701 L 366,705 L 351,710 L 334,719 L 308,741 L 295,759 L 289,771 L 281,797 L 280,832 L 287,858 L 363,784 L 426,849 L 348,924 L 376,933 L 409,934 L 438,927 L 455,919 L 470,909 L 494,884 L 508,857 L 514,831 L 513,801 L 508,784 L 820,469 L 842,472 L 861,472 L 883,468 L 900,462 L 915,454 L 929,444 L 945,428 L 952,419 L 963,398 L 967,387 L 971,366 L 970,337 L 967,324 L 961,310 L 882,387 L 819,323 Z" fill="#0b0b0b"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 900 900" fill="none">
+  <!-- Logo do Kipper: maleta de ferramentas laranja com os detalhes em branco (fundo transparente). -->
+  <!-- Alça -->
+  <path d="M225 258 L262 72 Q269 40 302 40 H652 Q684 40 690 72 L714 258 H648 L623 105 H315 L292 258 Z" fill="#E87000"/>
+
+  <!-- Corpo da maleta -->
+  <path d="M40 337 Q40 292 85 292 H855 Q900 292 900 337 V790 Q900 900 790 900 H150 Q40 900 40 790 Z" fill="#E87000"/>
+
+  <!-- Faixa da tampa -->
+  <rect x="40" y="410" width="860" height="33" fill="#fff"/>
+
+  <!-- Travas: anel branco com o miolo laranja -->
+  <path d="M140 495 V403 A41.5 41.5 0 0 1 223 403 V495 Z" fill="#E87000" stroke="#fff" stroke-width="35" stroke-linejoin="round"/>
+  <path d="M714 495 V403 A41.5 41.5 0 0 1 797 403 V495 Z" fill="#E87000" stroke="#fff" stroke-width="35" stroke-linejoin="round"/>
+
+  <!-- Chave de boca (contorno branco); termina na base da maleta -->
+  <path d="M402 900 V770 L345 703 V585 L427 553 V680 H512 V553 L594 585 V703 L537 770 V900"
+        stroke="#fff" stroke-width="35" stroke-linejoin="round"/>
 </svg>

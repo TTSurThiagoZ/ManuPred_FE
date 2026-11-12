@@ -35,14 +35,14 @@ export default function SplashScreen() {
   }, [fetchMe, navigate]);
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-[#241F1A]">
-      <img src="/kipper-logo.svg" alt="" className="w-12 h-12 mb-6" />
+    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-[#FAF7F2]">
+      <img src="/kipper-logo.svg" alt="Manutenção Predial" className="w-12 h-12 mb-6" />
 
-      <h1 className="font-serif text-5xl text-white tracking-tight">Kipper</h1>
-      <p className="mt-2 font-body text-sm text-white/50">Sistema de Manutenção Predial</p>
+      <h1 className="font-serif text-5xl text-[#241F1A] tracking-tight text-center">Manutenção Predial</h1>
+      <p className="mt-2 font-body text-sm text-[#241F1A]/50">Sistema de chamados de manutenção</p>
 
       {/* Linha de carregamento: enche em 1 segundo, junto com o tempo da Splash */}
-      <div className="mt-10 w-32 h-px bg-white/10 overflow-hidden" role="progressbar" aria-label="Carregando">
+      <div className="mt-10 w-32 h-px bg-[#241F1A]/10 overflow-hidden" role="progressbar" aria-label="Carregando">
         <div
           className={`h-full bg-[#F39400] transition-[width] duration-1000 ease-out ${carregando ? 'w-full' : 'w-0'}`}
         />

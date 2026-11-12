@@ -4,6 +4,8 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import "./index.css";
+// Modo demonstração (só liga com ?demo=1 no endereço) — precisa vir antes de o app chamar a API
+import "./demo/modoDemo";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

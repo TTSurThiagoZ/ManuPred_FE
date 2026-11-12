@@ -21,27 +21,27 @@ export const LOCAIS = [
 // Status no formato do Enum retornado pela API (/api/v1/solicitacoes)
 // Se o back-end mudar algum nome, é só ajustar as chaves aqui.
 export const STATUS_META = {
-  ABERTO: { label: "Em aberto", badge: "bg-[#F39400]/15 text-[#F39400]" },
-  EM_ANDAMENTO: { label: "Em andamento", badge: "bg-sky-400/15 text-sky-300" },
-  AGUARDANDO_ASSISTENCIA_EXTERNA: { label: "Aguard. externa", badge: "bg-violet-400/15 text-violet-300" },
-  CONCLUIDO: { label: "Concluído", badge: "bg-emerald-400/15 text-emerald-300" },
-  FINALIZADA: { label: "Finalizada", badge: "bg-white/10 text-white/60" },
-  REJEITADA: { label: "Rejeitada", badge: "bg-red-400/15 text-red-300" },
-  CANCELADO: { label: "Cancelado", badge: "bg-red-400/15 text-red-300" },
+  ABERTO: { label: "Em aberto", badge: "bg-[#F39400]/15 text-[#C96A00]" },
+  EM_ANDAMENTO: { label: "Em andamento", badge: "bg-sky-400/15 text-sky-700" },
+  AGUARDANDO_ASSISTENCIA_EXTERNA: { label: "Aguard. externa", badge: "bg-violet-400/15 text-violet-700" },
+  CONCLUIDO: { label: "Concluído", badge: "bg-emerald-400/15 text-emerald-700" },
+  FINALIZADA: { label: "Finalizada", badge: "bg-[#241F1A]/10 text-[#241F1A]/60" },
+  REJEITADA: { label: "Rejeitada", badge: "bg-red-400/15 text-red-600" },
+  CANCELADO: { label: "Cancelado", badge: "bg-red-400/15 text-red-600" },
 };
 
 export const STATUS_ENCERRADOS = ["CONCLUIDO", "FINALIZADA", "REJEITADA", "CANCELADO"];
 
 export const PRIORIDADE_META = {
-  BAIXA: { label: "Baixa", badge: "bg-white/10 text-white/60" },
-  MEDIA: { label: "Média", badge: "bg-sky-400/15 text-sky-300" },
-  ALTA: { label: "Alta", badge: "bg-[#F39400]/15 text-[#F39400]" },
-  URGENTE: { label: "Urgente", badge: "bg-red-400/15 text-red-300" },
+  BAIXA: { label: "Baixa", badge: "bg-[#241F1A]/10 text-[#241F1A]/60" },
+  MEDIA: { label: "Média", badge: "bg-sky-400/15 text-sky-700" },
+  ALTA: { label: "Alta", badge: "bg-[#F39400]/15 text-[#C96A00]" },
+  URGENTE: { label: "Urgente", badge: "bg-red-400/15 text-red-600" },
 };
 
 // Metadados do status com fallback seguro (caso venha um status novo da API)
 export function getStatusMeta(status) {
-  return STATUS_META[status] || { label: status || "—", badge: "bg-white/10 text-white/60" };
+  return STATUS_META[status] || { label: status || "—", badge: "bg-[#241F1A]/10 text-[#241F1A]/60" };
 }
 
 export function getPrioridadeMeta(prioridade) {
