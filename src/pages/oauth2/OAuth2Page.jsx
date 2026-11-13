@@ -12,17 +12,22 @@ export default function OAuth2Page() {
   const fetchMe = useUserStore((state) => state.fetchMe);
 
   useEffect(() => {
-    const token = searchParams.get('token');
+    // O back-end pode mandar o token como ?token=... ou ?access_token=...
+    const token = searchParams.get('token') || searchParams.get('access_token');
 
+    // Sem token (ou o Google recusou): volta para o login mostrando o aviso de erro
     if (!token) {
-      navigate('/login', { replace: true });
+      navigate('/login?erro=google', { replace: true });
       return;
     }
 
     localStorage.setItem('token', token);
     fetchMe()
       .then((user) => navigate(getPerfil(user?.role).telaInicial, { replace: true }))
-      .catch(() => navigate('/login', { replace: true }));
+      .catch(() => {
+        localStorage.removeItem('token');
+        navigate('/login?erro=google', { replace: true });
+      });
   }, [searchParams, navigate, fetchMe]);
 
   return (

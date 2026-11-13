@@ -4,6 +4,10 @@ import { api } from "../../utils/api";
 
 
 export const authService = {
+  // Endereço que inicia o login com Google no back-end (Spring OAuth2).
+  // O back-end manda para o Google e, depois, volta para /oauth2/redirect?token=... no site.
+  urlLoginGoogle: () => `${api.defaults.baseURL}/oauth2/authorization/google`,
+
   // POST /api/v1/auth/login
   login: async (credentials) => {
     // credentials: { email, password }
