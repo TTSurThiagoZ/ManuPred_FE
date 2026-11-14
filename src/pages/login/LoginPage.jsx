@@ -27,10 +27,11 @@ export default function LoginPage() {
   const [searchParams] = useSearchParams();
   const login = useUserStore((state) => state.login);
 
-  // A OAuth2Page volta para /login?erro=google quando o login com Google falha
+  // A OAuth2Page (ou o back-end) volta para /login?erro=google&motivo=... quando o login com Google falha
   const [erro, setErro] = useState(
     searchParams.get('erro') ? "Não foi possível entrar com o Google. Tente novamente." : ""
   );
+  const motivo = searchParams.get('motivo'); // ex.: invalid_client (secret do Google errado/vazio)
   const [redirecionando, setRedirecionando] = useState(false);
 
   // Sai do site e vai para o login do Google (pelo back-end)
@@ -71,6 +72,7 @@ export default function LoginPage() {
           {erro && (
             <div className="mb-5 p-4 bg-red-500/10 border border-red-400/20 text-red-600 rounded-2xl text-sm font-body">
               {erro}
+              {motivo && <span className="block text-xs text-red-600/70 mt-1">Motivo: {motivo}</span>}
             </div>
           )}
 
