@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 
 // Providers e Modais Globais
 
@@ -19,7 +19,7 @@ function App() {
       {/* Modal global de carregamento acionado pelo interceptor */}
       <Modal />
 
-      <BrowserRouter>
+      <Router basename={import.meta.env.VITE_APP_PUBLIC_URL || '/'}>
         <Routes>
 
            <Route path="/oauth2/redirect" element={<OAuth2Redirect />} />
@@ -42,7 +42,7 @@ in
          
 
         </Routes>
-      </BrowserRouter>
+      </Router>
     </LoadingProvider>
   );
 }

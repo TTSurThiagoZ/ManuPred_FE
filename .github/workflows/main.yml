@@ -31,7 +31,9 @@ jobs:
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Build da Imagem Docker
-        run: docker build -t fiecpa2026 .
+        run: docker build \
+            --build-arg VITE_APP_PUBLIC_URL="/kipper" \
+            -t fiecpa2026 .
 
       - name: Tag e Push da Imagem
         run: |
