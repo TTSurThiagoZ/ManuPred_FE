@@ -1,24 +1,17 @@
-// Rotas da aplicação — públicas (/, /login, /oauth2/redirect) e internas protegidas por role com <RotaProtegida>.
-
+import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 // Providers e Modais Globais
-import { LoadingProvider } from './context/ContextProvider';
-import { Modal } from './shared/components/Modal';
-import RotaProtegida from './shared/components/RotaProtegida';
-import { USUARIO, TECNICO, ADMIN } from './utils/perfis';
 
-// Páginas (uma pasta por tela dentro de src/pages)
+
+// Importação das Páginas de acordo com a estrutura da imagem
 import SplashScreen from './pages/splash/SplashScreen';
-import LoginPage from './pages/login/LoginPage';
-import OAuth2Page from './pages/oauth2/OAuth2Page';
 import ChamadosPage from './pages/chamados/ChamadosPage';
 import ChamadoDetailPage from './pages/chamados/[id]/ChamadoDetailPage';
 import NovoChamadoPage from './pages/novochamado/NovoChamadoPage';
-import PainelPage from './pages/painel/PainelPage';
-import FinalizadosPage from './pages/finalizados/FinalizadosPage';
-import TodosChamadosPage from './pages/todoschamados/TodosChamadosPage';
-import UsuariosPage from './pages/usuarios/UsuariosPage';
+import { LoadingProvider } from './context/ContextProvider';
+import { Modal } from './shared/components/Modal';
+import { OAuth2Redirect } from './shared/components/OAuth2Redirect';
 
 function App() {
   return (
@@ -28,34 +21,25 @@ function App() {
 
       <BrowserRouter>
         <Routes>
-          {/* ===== Públicas ===== */}
+
+           <Route path="/oauth2/redirect" element={<OAuth2Redirect />} />
           {/* Ecrã Inicial / Splash */}
           <Route path="/" element={<SplashScreen />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/oauth2/redirect" element={<OAuth2Page />} />
 
-          {/* ===== Usuário ===== */}
           {/* Lista de Chamados */}
-          <Route path="/chamados" element={<RotaProtegida permitido={[USUARIO]}><ChamadosPage /></RotaProtegida>} />
+          <Route path="/chamados" element={<ChamadosPage />} />
 
           {/* Criação de Novo Chamado */}
-          <Route path="/chamados/novo" element={<RotaProtegida permitido={[USUARIO, ADMIN]}><NovoChamadoPage /></RotaProtegida>} />
+          <Route path="/chamados/novo" element={<NovoChamadoPage />} />
+          {/* Ou caso prefiras a rota simples: <Route path="/novochamado" element={<NovoChamadoPage />} /> */}
 
-          {/* Detalhe do Chamado (com parâmetro dinâmico :id) — qualquer usuário logado */}
-          <Route path="/chamados/:id" element={<RotaProtegida><ChamadoDetailPage /></RotaProtegida>} />
-
-          {/* ===== Técnico ===== */}
-          <Route path="/painel" element={<RotaProtegida permitido={[TECNICO]}><PainelPage /></RotaProtegida>} />
-          <Route path="/finalizados" element={<RotaProtegida permitido={[TECNICO]}><FinalizadosPage /></RotaProtegida>} />
-
-          {/* ===== Admin ===== */}
-          <Route path="/todoschamados" element={<RotaProtegida permitido={[ADMIN]}><TodosChamadosPage /></RotaProtegida>} />
-          <Route path="/usuarios" element={<RotaProtegida permitido={[ADMIN]}><UsuariosPage /></RotaProtegida>} />
-
+          {/* Detalhe do Chamado (com parâmetro dinâmico :id) */}
+          <Route path="/chamados/:id" element={<ChamadoDetailPage />} />
+in
           {/* Redirecionamento de segurança para rotas desconhecidas */}
           <Route path="*" element={<Navigate to="/" replace />} />
 
-          <Route path="/oauth2/redirect" element={<OAuth2Redirect />} />
+         
 
         </Routes>
       </BrowserRouter>

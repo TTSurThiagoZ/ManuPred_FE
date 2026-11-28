@@ -1,350 +1,383 @@
-// Detalhe do Chamado — rota: /chamados/:id (todos os usuários logados)
-// Mostra os dados do chamado vindos da API. As ações mudam conforme a role:
-// usuário cancela o próprio chamado aberto; técnico assume e muda o status; admin muda status, prioridade e técnico.
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { api } from "../../../utils/api";
 
-import { useCallback, useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+const API_BASE_URL = "http://localhost:8080";
 
-import Layout from "../../../shared/components/Layout";
-import { useUserStore } from "../../../store/user";
-import { solicitacaoService } from "../../../shared/services/solicitacaoService";
-import { userService } from "../../../shared/services/userService";
-import { ADMIN, TECNICO } from "../../../utils/perfis";
-import {
-  STATUS_META,
-  PRIORIDADE_META,
-  getStatusMeta,
-  getPrioridadeMeta,
-  isEncerrado,
-  formatarDataHora,
-  codigoCurto,
-  nomeTecnico,
-  idTecnico,
-} from "../../../utils/chamados";
+const STATUS_META = {
+  ABERTO: {
+    label: "Aberto",
+    badge: "bg-amber-100 text-amber-800",
+  },
+  EM_ANDAMENTO: {
+    label: "Em andamento",
+    badge: "bg-blue-100 text-blue-800",
+  },
+  CONCLUIDO: {
+    label: "Concluído",
+    badge: "bg-emerald-100 text-emerald-800",
+  },
+  FINALIZADO: {
+    label: "Finalizado",
+    badge: "bg-stone/15 text-stone",
+  },
+  REJEITADO: {
+    label: "Rejeitado",
+    badge: "bg-red-100 text-red-800",
+  },
+};
 
-const fieldClass =
-  "w-full py-3 px-4 bg-[#241F1A] border border-white/10 rounded-2xl font-body text-sm text-white outline-none transition focus:border-[#F39400] focus:ring-4 focus:ring-[#F39400]/10 disabled:opacity-60 disabled:cursor-not-allowed [&>option]:bg-[#1C1814]";
-const readOnlyClass = `${fieldClass} bg-white/5 text-white/70`;
-const labelClass = "font-body text-sm text-white/80 mb-1.5 block";
-const sectionLabelClass =
-  "font-body text-xs font-semibold text-[#F39400] uppercase tracking-wider mb-4 pb-2 border-b border-white/10";
+const PRIORIDADE_META = {
+  BAIXA: { label: "Prioridade Baixa", badge: "bg-cream text-stone" },
+  MEDIA: { label: "Prioridade Média", badge: "bg-amber-50 text-amber-700 border border-amber-200/60" },
+  ALTA: { label: "Prioridade Alta", badge: "bg-orange-100 text-orange-800" },
+  URGENTE: { label: "Prioridade Urgente", badge: "bg-red-100 text-red-800" },
+};
 
-// O DTO pode mandar o anexo como texto (URL) ou objeto ({ url })
-const anexoUrl = (a) => (typeof a === "string" ? a : a?.url || a?.caminho || "");
+const formatDate = (dateString) => {
+  if (!dateString) return "—";
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return dateString;
 
-export default function ChamadoDetailPage() {
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+};
+
+const isImageFile = (fileName = "") =>
+  /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i.test(fileName);
+
+const buildFileUrl = (url = "") => {
+  if (!url) return "";
+  if (url.startsWith("http://") || url.startsWith("https://")) return url;
+  return `${API_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+};
+
+const ChamadoDetailPage = (props) => {
+  const { chamado: chamadoProp, onBack } = props;
   const { id } = useParams();
   const navigate = useNavigate();
-  const user = useUserStore((state) => state.user); // Dados do usuário logado
 
-  const [chamado, setChamado] = useState(null);
-  const [tecnicos, setTecnicos] = useState([]);
+  const [chamado, setChamado] = useState(chamadoProp || null);
+  const [loading, setLoading] = useState(!chamadoProp && Boolean(id));
   const [error, setError] = useState(null);
-  const [acaoErro, setAcaoErro] = useState("");
-  const [saving, setSaving] = useState(false);
 
-  const admin = user?.role === ADMIN;
-  const tecnico = user?.role === TECNICO;
+  useEffect(() => {
+    if (chamadoProp) {
+      setChamado(chamadoProp);
+      setLoading(false);
+      return;
+    }
 
-  const carregarChamado = useCallback(async () => {
+    if (!id) return;
+
+    const controller = new AbortController();
+    setLoading(true);
     setError(null);
-    try {
-      const data = await solicitacaoService.buscarPorId(id);
-      setChamado(data);
-    } catch (err) {
-      console.error("Erro ao carregar o chamado:", err);
-      setError(err.response?.status === 404 ? "Chamado não encontrado." : err.response?.data?.message || err.message);
+
+    api
+      .get(`/chamados/${id}`, { signal: controller.signal })
+      .then(({ data }) => setChamado(data))
+      .catch((err) => {
+        if (err.name !== "CanceledError" && err.name !== "AbortError") {
+          setError(
+            err.response?.data?.message ||
+              "Não foi possível carregar os detalhes do chamado."
+          );
+        }
+      })
+      .finally(() => setLoading(false));
+
+    return () => controller.abort();
+  }, [chamadoProp, id]);
+
+  const handleVoltar = () => {
+    if (onBack) {
+      onBack();
+    } else {
+      navigate("/chamados");
     }
-  }, [id]);
+  };
 
-  useEffect(() => {
-    carregarChamado();
-  }, [carregarChamado]);
-
-  // Só o admin precisa da lista de técnicos para atribuir
-  useEffect(() => {
-    if (!admin) return;
-    async function carregarTecnicos() {
-      try {
-        const lista = await userService.findAll();
-        const soTecnicos = lista.filter((u) => u.role === TECNICO);
-        // Se o DTO ainda não trouxer a role, mostra todos
-        setTecnicos(soTecnicos.length > 0 ? soTecnicos : lista);
-      } catch (err) {
-        console.error("Erro ao carregar técnicos:", err);
-      }
-    }
-    carregarTecnicos();
-  }, [admin]);
-
-  // Executa uma ação na API e atualiza a tela com o chamado que voltou
-  async function executar(acao) {
-    setAcaoErro("");
-    setSaving(true);
-    try {
-      const atualizado = await acao();
-      if (atualizado) setChamado(atualizado);
-      else await carregarChamado();
-    } catch (err) {
-      console.error("Erro na ação do chamado:", err);
-      setAcaoErro(err.response?.data?.message || err.message || "Não foi possível concluir a ação.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  const alterarStatus = (status) => executar(() => solicitacaoService.atualizarStatus(id, status));
-  const alterarPrioridade = (prioridade) => executar(() => solicitacaoService.atualizarPrioridade(id, prioridade));
-  const atribuirTecnico = (tecnicoId) => executar(() => solicitacaoService.atribuirTecnico(id, tecnicoId));
-
-  // Técnico pega o chamado para si e já coloca em andamento
-  const assumirChamado = () =>
-    executar(async () => {
-      await solicitacaoService.atribuirTecnico(id, user.id);
-      return solicitacaoService.atualizarStatus(id, "EM_ANDAMENTO");
-    });
-
-  function handleCancelar() {
-    const confirmou = window.confirm("Tem certeza que deseja cancelar este chamado?");
-    if (!confirmou) return;
-    alterarStatus("CANCELADO");
-  }
-
-  if (error) {
+  if (loading) {
     return (
-      <Layout>
-        <div className="max-w-3xl mx-auto px-8 py-12 text-center">
-          <div className="bg-red-500/10 border border-red-400/20 rounded-2xl p-6 text-red-300 font-body">
-            <p className="font-bold text-red-200 mb-2">Ops! Ocorreu um erro</p>
-            <p className="text-sm mb-4">{error}</p>
-            <div className="flex justify-center gap-3">
-              <button
-                onClick={carregarChamado}
-                className="px-4 py-2 bg-white/5 border border-white/10 text-white/80 rounded-2xl text-sm font-semibold hover:bg-white/10 transition cursor-pointer"
-              >
-                Tentar de novo
-              </button>
-              <button
-                onClick={() => navigate(-1)}
-                className="px-4 py-2 bg-[#F39400] text-[#241F1A] rounded-2xl text-sm font-semibold hover:bg-[#F39400]/90 transition cursor-pointer"
-              >
-                Voltar
-              </button>
-            </div>
-          </div>
+      <div className="max-w-4xl mx-auto p-6">
+        <div className="bg-white rounded-2xl border border-stone/10 p-8 text-center font-body text-sm text-stone">
+          Carregando detalhes do chamado...
         </div>
-      </Layout>
+      </div>
     );
   }
 
-  // Enquanto carrega, o Modal global de loading cobre a tela
-  if (!chamado) return <Layout />;
+  if (error || !chamado) {
+    return (
+      <div className="max-w-4xl mx-auto p-6 flex flex-col gap-4">
+        <button
+          type="button"
+          onClick={handleVoltar}
+          className="self-start font-body text-sm text-stone hover:text-charcoal transition-colors cursor-pointer"
+        >
+          ← Voltar
+        </button>
+        <div className="bg-white rounded-2xl border border-stone/10 p-8 text-center font-body text-sm text-red-700">
+          {error || "Chamado não encontrado."}
+        </div>
+      </div>
+    );
+  }
 
-  const statusMeta = getStatusMeta(chamado.status);
-  const prioridadeMeta = getPrioridadeMeta(chamado.prioridade);
-  const encerrado = isEncerrado(chamado.status);
-  const souSolicitante = chamado.usuarioSolicitanteId
-    ? chamado.usuarioSolicitanteId === user?.id
-    : !admin && !tecnico;
-  const podeCancelar = chamado.status === "ABERTO" && (souSolicitante || admin);
-  const anexos = (chamado.anexos || []).map(anexoUrl).filter(Boolean);
+  const meta = STATUS_META[chamado.status] || {
+    label: chamado.status || "Desconhecido",
+    badge: "bg-cream text-stone",
+  };
+
+  const prioridadeMeta = PRIORIDADE_META[chamado.prioridade] || {
+    label: chamado.prioridade,
+    badge: "bg-cream text-stone",
+  };
+
+  const done = ["CONCLUIDO", "FINALIZADO"].includes(chamado.status);
 
   return (
-    <Layout>
-      <div className="max-w-5xl mx-auto px-8 py-12">
-        {/* Cabeçalho */}
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-8">
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${statusMeta.badge}`}>{statusMeta.label}</span>
-              {prioridadeMeta && (
-                <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${prioridadeMeta.badge}`}>{prioridadeMeta.label}</span>
-              )}
-            </div>
-            <h1 className="font-serif text-3xl text-white">Detalhes do chamado</h1>
-            <p className="font-body text-xs text-white/40 mt-1">Código: #{codigoCurto(chamado.id)}</p>
+    <div className="max-w-4xl mx-auto p-4 sm:p-6 flex flex-col gap-5">
+      {/* Navegação superior */}
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          onClick={handleVoltar}
+          className="inline-flex items-center gap-2 font-body text-sm text-stone hover:text-charcoal transition-colors cursor-pointer"
+        >
+          <span>←</span>
+          <span>Voltar para chamados</span>
+        </button>
+
+        <span className="font-body text-xs text-stone/60">
+          ID: #{chamado.id ? chamado.id.substring(0, 8) : ""}
+        </span>
+      </div>
+
+      {/* Card Principal */}
+      <article className="bg-white rounded-2xl border border-stone/10 p-6 sm:p-8 shadow-sm flex flex-col gap-6">
+        {/* Cabeçalho: Badges + Data de Abertura */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${meta.badge}`}>
+              {meta.label}
+            </span>
+
+            {chamado.prioridade && (
+              <span className={`px-3 py-1 rounded-full text-xs font-medium ${prioridadeMeta.badge}`}>
+                {prioridadeMeta.label}
+              </span>
+            )}
+
+            {chamado.urgente && (
+              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-red-600 text-white">
+                🚨 Urgente
+              </span>
+            )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="font-body text-sm text-white/80 bg-white/5 border border-white/10 rounded-2xl px-4 py-2 hover:bg-white/10 transition-colors w-fit shrink-0 cursor-pointer"
-          >
-            ← Voltar
-          </button>
+          <span className="font-body text-xs text-stone/70">
+            Aberto em {formatDate(chamado.dataAbertura)}
+          </span>
         </div>
 
-        {/* Erro de alguma ação (mudar status, prioridade...) */}
-        {acaoErro && (
-          <div className="mb-6 p-4 bg-red-500/10 border border-red-400/20 text-red-300 rounded-2xl text-sm font-body">
-            {acaoErro}
+        {/* Título e Descrição */}
+        <div className="flex flex-col gap-2">
+          <h1
+            className={`font-serif text-2xl sm:text-3xl text-charcoal leading-snug ${
+              done ? "line-through decoration-stone/40" : ""
+            }`}
+          >
+            {chamado.titulo || chamado.descricao}
+          </h1>
+
+          {chamado.descricao && (
+            <p className="font-body text-base text-stone leading-relaxed whitespace-pre-line">
+              {chamado.descricao}
+            </p>
+          )}
+        </div>
+
+        {/* Motivo de Rejeição (caso exista) */}
+        {chamado.motivoRejeicao && (
+          <div className="rounded-xl bg-red-50 border border-red-200/70 p-4 flex flex-col gap-1">
+            <span className="font-body text-xs font-semibold uppercase tracking-wide text-red-800">
+              Motivo da Rejeição
+            </span>
+            <p className="font-body text-sm text-red-700">{chamado.motivoRejeicao}</p>
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Dados do chamado (somente leitura) */}
-          <div className="bg-[#1C1814] rounded-2xl border border-white/10 p-6 md:p-8 lg:col-span-2 space-y-8">
-            {/* DADOS DO SOLICITANTE */}
-            <div>
-              <p className={sectionLabelClass}>Dados do solicitante</p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className={labelClass}>Aberto por</label>
-                  <input className={readOnlyClass} value={chamado.usuarioSolicitanteNome || "—"} readOnly />
-                </div>
-                <div>
-                  <label className={labelClass}>Aberto em</label>
-                  <input className={readOnlyClass} value={formatarDataHora(chamado.dataAbertura)} readOnly />
-                </div>
-                {chamado.dataFinalizacao && (
-                  <div>
-                    <label className={labelClass}>Finalizado em</label>
-                    <input className={readOnlyClass} value={formatarDataHora(chamado.dataFinalizacao)} readOnly />
+        {/* Tags de Classificação e Local */}
+        <div className="flex flex-wrap gap-2 pt-4 border-t border-stone/10">
+          {chamado.tipoNome && (
+            <span className="font-body text-xs text-stone bg-cream rounded-full px-3.5 py-1.5">
+              {chamado.tipoIcone || "🔧"} {chamado.tipoNome}
+            </span>
+          )}
+
+          {chamado.localNome && (
+            <span className="font-body text-xs text-stone bg-cream rounded-full px-3.5 py-1.5">
+              🏢 Local: {chamado.localNome}
+            </span>
+          )}
+
+          {chamado.setorNome && (
+            <span className="font-body text-xs text-stone bg-cream rounded-full px-3.5 py-1.5">
+              🗂️ Setor: {chamado.setorNome}
+            </span>
+          )}
+
+          {chamado.localizacaoProblema && (
+            <span className="font-body text-xs text-stone bg-cream rounded-full px-3.5 py-1.5">
+              📍 {chamado.localizacaoProblema}
+            </span>
+          )}
+
+          {chamado.numeroPatrimonio && (
+            <span className="font-body text-xs text-stone bg-cream rounded-full px-3.5 py-1.5">
+              🏷️ Patrimônio: {chamado.numeroPatrimonio}
+            </span>
+          )}
+        </div>
+
+        {/* Grid de Detalhes: Responsáveis e Datas */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-stone/10">
+          {/* Bloco Pessoas */}
+          <div className="rounded-xl bg-cream/60 border border-stone/10 p-4 flex flex-col gap-3">
+            <h2 className="font-serif text-base text-charcoal">Envolvidos</h2>
+
+            <div className="flex flex-col gap-2 font-body text-sm">
+              <div>
+                <span className="text-xs text-stone/70 block">Solicitante</span>
+                <span className="text-charcoal font-medium">
+                  {chamado.usuarioSolicitanteNome || "Não informado"}
+                </span>
+              </div>
+
+              <div>
+                <span className="text-xs text-stone/70 block">Técnico Responsável</span>
+                <span className="text-charcoal font-medium">
+                  {chamado.tecnicoResponsavelNome || "Aguardando atribuição"}
+                </span>
+              </div>
+
+              <div>
+                <span className="text-xs text-stone/70 block">Ajudantes</span>
+                {chamado.ajudantes && chamado.ajudantes.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5 mt-1">
+                    {chamado.ajudantes.map((ajudante, index) => (
+                      <span
+                        key={ajudante.id || index}
+                        className="text-xs text-stone bg-white border border-stone/10 rounded-full px-2.5 py-0.5"
+                      >
+                        {typeof ajudante === "string" ? ajudante : ajudante.nome}
+                      </span>
+                    ))}
                   </div>
+                ) : (
+                  <span className="text-stone/70 text-xs">Nenhum ajudante vinculado</span>
                 )}
               </div>
             </div>
-
-            {/* DETALHES DO PROBLEMA */}
-            <div>
-              <p className={sectionLabelClass}>Detalhes do problema</p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className={labelClass}>Tipo de chamado</label>
-                  <input className={readOnlyClass} value={chamado.tipo || "—"} readOnly />
-                </div>
-                <div>
-                  <label className={labelClass}>Localização</label>
-                  <input className={readOnlyClass} value={chamado.localizacaoProblema || "—"} readOnly />
-                </div>
-                <div className="md:col-span-2">
-                  <label className={labelClass}>Descrição do problema</label>
-                  <textarea className={`${readOnlyClass} min-h-[110px] resize-none`} value={chamado.descricao || ""} readOnly />
-                </div>
-                <div>
-                  <label className={labelClass}>Nº de patrimônio</label>
-                  <input className={readOnlyClass} value={chamado.numeroPatrimonio || "—"} readOnly />
-                </div>
-                <div>
-                  <label className={labelClass}>Técnico responsável</label>
-                  <input className={readOnlyClass} value={nomeTecnico(chamado) || "Não atribuído"} readOnly />
-                </div>
-              </div>
-            </div>
-
-            {/* ANEXOS / FOTO DO PROBLEMA */}
-            <div>
-              <p className={sectionLabelClass}>Anexos</p>
-              {anexos.length > 0 ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {anexos.map((url) => (
-                    <a key={url} href={url} target="_blank" rel="noreferrer">
-                      <img
-                        src={url}
-                        alt="Anexo do chamado"
-                        className="w-full h-32 object-cover rounded-xl border border-white/10 hover:opacity-80 transition"
-                      />
-                    </a>
-                  ))}
-                </div>
-              ) : (
-                <div className="border border-white/10 rounded-2xl p-6 text-center font-body text-sm text-white/40">
-                  Nenhum anexo enviado neste chamado.
-                </div>
-              )}
-            </div>
           </div>
 
-          {/* AÇÕES (variam conforme a role) */}
-          <aside className="bg-[#1C1814] rounded-2xl border border-white/10 p-6 h-fit space-y-6">
-            <p className={sectionLabelClass}>Ações</p>
+          {/* Bloco Histórico de Datas */}
+          <div className="rounded-xl bg-cream/60 border border-stone/10 p-4 flex flex-col gap-3">
+            <h2 className="font-serif text-base text-charcoal">Datas do Chamado</h2>
 
-            {tecnico && chamado.status === "ABERTO" && (
-              <button
-                onClick={assumirChamado}
-                disabled={saving}
-                className="w-full font-body text-sm font-semibold bg-[#F39400] text-[#241F1A] rounded-2xl px-6 py-3 hover:bg-[#F39400]/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[18px]">front_hand</span>
-                Assumir chamado
-              </button>
-            )}
-
-            {(admin || tecnico) && (
+            <div className="grid grid-cols-2 gap-3 font-body text-sm">
               <div>
-                <label htmlFor="status" className={labelClass}>Status</label>
-                <select
-                  id="status"
-                  className={fieldClass}
-                  value={chamado.status ?? ""}
-                  disabled={saving}
-                  onChange={(e) => alterarStatus(e.target.value)}
-                >
-                  {Object.entries(STATUS_META).map(([key, s]) => (
-                    <option key={key} value={key}>{s.label}</option>
-                  ))}
-                </select>
+                <span className="text-xs text-stone/70 block">Abertura</span>
+                <span className="text-charcoal">{formatDate(chamado.dataAbertura)}</span>
               </div>
-            )}
 
-            {admin && (
-              <>
-                <div>
-                  <label htmlFor="prioridade" className={labelClass}>Prioridade</label>
-                  <select
-                    id="prioridade"
-                    className={fieldClass}
-                    value={chamado.prioridade ?? ""}
-                    disabled={saving}
-                    onChange={(e) => alterarPrioridade(e.target.value)}
-                  >
-                    <option value="" disabled>Selecione...</option>
-                    {Object.entries(PRIORIDADE_META).map(([key, p]) => (
-                      <option key={key} value={key}>{p.label}</option>
-                    ))}
-                  </select>
-                </div>
+              <div>
+                <span className="text-xs text-stone/70 block">Última Atualização</span>
+                <span className="text-charcoal">{formatDate(chamado.dataAtualizacao)}</span>
+              </div>
 
-                <div>
-                  <label htmlFor="tecnico" className={labelClass}>Técnico responsável</label>
-                  <select
-                    id="tecnico"
-                    className={fieldClass}
-                    value={idTecnico(chamado) ?? ""}
-                    disabled={saving || encerrado}
-                    onChange={(e) => atribuirTecnico(e.target.value)}
-                  >
-                    <option value="" disabled>Selecione...</option>
-                    {tecnicos.map((t) => (
-                      <option key={t.id} value={t.id}>{t.nome ?? t.name}</option>
-                    ))}
-                  </select>
-                </div>
-              </>
-            )}
+              <div>
+                <span className="text-xs text-stone/70 block">Conclusão</span>
+                <span className="text-charcoal">{formatDate(chamado.dataConclusao)}</span>
+              </div>
 
-            {podeCancelar && (
-              <button
-                type="button"
-                onClick={handleCancelar}
-                disabled={saving}
-                className="w-full font-body text-sm font-semibold text-red-300 bg-red-500/10 border border-red-400/20 rounded-2xl px-5 py-3 hover:bg-red-500/20 transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[18px]">cancel</span>
-                Cancelar chamado
-              </button>
-            )}
-
-            {!admin && !tecnico && !podeCancelar && (
-              <p className="font-body text-sm text-white/50">
-                {encerrado
-                  ? "Este chamado já foi encerrado."
-                  : "Seu chamado está sendo atendido. Você será avisado quando houver novidades."}
-              </p>
-            )}
-          </aside>
+              <div>
+                <span className="text-xs text-stone/70 block">Finalização</span>
+                <span className="text-charcoal">{formatDate(chamado.dataFinalizacao)}</span>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </Layout>
+
+        {/* Seção de Anexos */}
+        {chamado.anexos && chamado.anexos.length > 0 && (
+          <div className="flex flex-col gap-3 pt-4 border-t border-stone/10">
+            <h2 className="font-serif text-lg text-charcoal">
+              Anexos ({chamado.anexos.length})
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {chamado.anexos.map((anexo) => {
+                const fullUrl = buildFileUrl(anexo.url);
+                const isImage = isImageFile(anexo.nomeArquivo || anexo.url);
+
+                return (
+                  <a
+                    key={anexo.id}
+                    href={fullUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group rounded-xl border border-stone/10 bg-cream/40 overflow-hidden flex flex-col transition-all hover:shadow-md hover:-translate-y-0.5"
+                  >
+                    {isImage ? (
+                      <div className="aspect-video w-full bg-cream overflow-hidden">
+                        <img
+                          src={fullUrl}
+                          alt={anexo.nomeArquivo || "Anexo do chamado"}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      </div>
+                    ) : (
+                      <div className="aspect-video w-full bg-cream flex items-center justify-center text-3xl">
+                        📎
+                      </div>
+                    )}
+
+                    <div className="p-3 flex flex-col gap-0.5">
+                      <span
+                        className="font-body text-xs font-medium text-charcoal truncate"
+                        title={anexo.nomeArquivo}
+                      >
+                        {anexo.nomeArquivo}
+                      </span>
+                      <span className="font-body text-[11px] text-stone/60">
+                        {formatDate(anexo.createdAt)}
+                      </span>
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Rodapé com identificador completo */}
+        <div className="pt-3 border-t border-stone/10 flex flex-wrap items-center justify-between gap-2 font-body text-[11px] text-stone/60">
+          <span>
+            #{chamado.id} · aberto por {chamado.usuarioSolicitanteNome || "Solicitante"}
+          </span>
+        </div>
+      </article>
+    </div>
   );
-}
+};
+
+
+export default ChamadoDetailPage;
