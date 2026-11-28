@@ -19,7 +19,7 @@ function App() {
       {/* Modal global de carregamento acionado pelo interceptor */}
       <Modal />
 
-      <Router basename={import.meta.env.VITE_APP_PUBLIC_URL || '/'}>
+      <Router basename={"/kipper"}>
         <Routes>
 
            <Route path="/oauth2/redirect" element={<OAuth2Redirect />} />
