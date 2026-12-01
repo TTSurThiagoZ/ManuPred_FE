@@ -43,7 +43,7 @@ export default function LoginPage() {
       {/* Formulário */}
       <div className="w-full lg:w-1/2 flex items-center justify-center px-8 py-16">
         <div className="w-full max-w-sm">
-          <img src="/kipper-logo.svg" alt="Kipper" className="w-12 h-12 mb-8" />
+          <img src={`${import.meta.env.BASE_URL}kipper-logo.svg`} alt="Kipper" className="w-12 h-12 mb-8" />
 
           <span className="font-body text-xs font-semibold text-[#F39400] uppercase tracking-[0.2em]">
             Acesso
