@@ -62,11 +62,16 @@ export default function PainelPage() {
     setJustMovedId(id);
 
     try {
-      // Pegou um chamado sem técnico -> atribui para si mesmo
+      let atualizado;
+      // Pegou um chamado sem técnico -> atribui para si mesmo.
+      // O back já coloca o chamado EM_ANDAMENTO ao atribuir, então não chama o /status de novo
+      // (senão volta 400 "O chamado já está com o status EM_ANDAMENTO").
       if (novoStatus === "EM_ANDAMENTO" && !idTecnico(ticket) && !nomeTecnico(ticket) && user?.id) {
-        await solicitacaoService.atribuirTecnico(id, user.id);
+        atualizado = await solicitacaoService.atribuirTecnico(id, user.id);
       }
-      const atualizado = await solicitacaoService.atualizarStatus(id, novoStatus);
+      if (!atualizado || atualizado.status !== novoStatus) {
+        atualizado = await solicitacaoService.atualizarStatus(id, novoStatus);
+      }
       if (atualizado) setTickets((prev) => prev.map((t) => (t.id === id ? atualizado : t)));
     } catch (error) {
       console.error("Erro ao mover o chamado:", error);

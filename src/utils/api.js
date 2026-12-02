@@ -33,6 +33,12 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('token');
     }
+    // O back devolve o motivo em { "erro": "..." }; copia para "message",
+    // que é o campo que as telas mostram (senão aparece só "Request failed with status code 400")
+    const data = error.response?.data;
+    if (data && typeof data === 'object' && data.erro && !data.message) {
+      data.message = data.erro;
+    }
     return Promise.reject(error);
   }
 );
