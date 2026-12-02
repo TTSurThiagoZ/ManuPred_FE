@@ -67,6 +67,13 @@ export const solicitacaoService = {
     return response.data; // SolicitacaoResponseDTO
   },
 
+  // PATCH /api/v1/solicitacoes/{id}/validar
+  // O solicitante confirma que o serviço ficou bom: o chamado sai de CONCLUIDO e vai para FINALIZADA
+  validar: async (id) => {
+    const response = await api.patch(`/api/v1/solicitacoes/${id}/validar`);
+    return response.data; // SolicitacaoResponseDTO
+  },
+
   // PATCH /api/v1/solicitacoes/{id}/prioridade?prioridade=...
   atualizarPrioridade: async (id, prioridade) => {
     const response = await api.patch(`/api/v1/solicitacoes/${id}/prioridade`, null, {
