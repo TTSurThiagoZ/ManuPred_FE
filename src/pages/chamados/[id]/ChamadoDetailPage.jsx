@@ -8,6 +8,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import Layout from "../../../shared/components/Layout";
 import { useUserStore } from "../../../store/user";
 import { solicitacaoService } from "../../../shared/services/solicitacaoService";
+import { api } from "../../../utils/api";
 import { userService } from "../../../shared/services/userService";
 import { ADMIN, isEquipeTecnica } from "../../../utils/perfis";
 import {
@@ -31,8 +32,15 @@ const labelClass = "font-body text-sm text-[#241F1A]/80 mb-1.5 block";
 const sectionLabelClass =
   "font-body text-xs font-semibold text-[#C96A00] uppercase tracking-wider mb-4 pb-2 border-b border-[#241F1A]/10";
 
-// O DTO pode mandar o anexo como texto (URL) ou objeto ({ url })
-const anexoUrl = (a) => (typeof a === "string" ? a : a?.url || a?.caminho || "");
+// O DTO pode mandar o anexo como texto (URL) ou objeto ({ url }).
+// O back-end devolve o caminho sem o servidor ("/uploads/<chamado>/foto.jpg"), então colocamos
+// o endereço da API na frente; senão o navegador procura a imagem no próprio site e ela não carrega.
+const anexoUrl = (a) => {
+  const url = typeof a === "string" ? a : a?.url || a?.caminho || "";
+  if (!url || /^(https?:|data:|blob:)/i.test(url)) return url;
+  const base = (api.defaults.baseURL || "").replace(/\/+$/, "");
+  return `${base}${url.startsWith("/") ? "" : "/"}${url}`;
+};
 
 export default function ChamadoDetailPage() {
   const { id } = useParams();
