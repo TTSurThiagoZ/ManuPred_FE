@@ -110,7 +110,9 @@ export default function ChamadoDetailPage() {
   // Técnico pega o chamado para si e já coloca em andamento
   const assumirChamado = () =>
     executar(async () => {
-      await solicitacaoService.atribuirTecnico(id, user.id);
+      // O back já coloca EM_ANDAMENTO ao atribuir; só chama o /status se não tiver mudado
+      const atribuido = await solicitacaoService.atribuirTecnico(id, user.id);
+      if (atribuido?.status === "EM_ANDAMENTO") return atribuido;
       return solicitacaoService.atualizarStatus(id, "EM_ANDAMENTO");
     });
 
