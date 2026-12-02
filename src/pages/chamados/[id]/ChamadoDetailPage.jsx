@@ -1,64 +1,40 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { api } from "../../../utils/api";
+// Detalhe do Chamado — rota: /chamados/:id (todos os usuários logados)
+// Mostra os dados do chamado vindos da API. As ações mudam conforme a role:
+// usuário cancela o próprio chamado aberto; técnico assume e muda o status; admin muda status, prioridade e técnico.
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
+import { useCallback, useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 
-const STATUS_META = {
-  ABERTO: {
-    label: "Aberto",
-    badge: "bg-amber-100 text-amber-800",
-  },
-  EM_ANDAMENTO: {
-    label: "Em andamento",
-    badge: "bg-blue-100 text-blue-800",
-  },
-  CONCLUIDO: {
-    label: "Concluído",
-    badge: "bg-emerald-100 text-emerald-800",
-  },
-  FINALIZADO: {
-    label: "Finalizado",
-    badge: "bg-stone/15 text-stone",
-  },
-  REJEITADO: {
-    label: "Rejeitado",
-    badge: "bg-red-100 text-red-800",
-  },
-};
+import Layout from "../../../shared/components/Layout";
+import { useUserStore } from "../../../store/user";
+import { solicitacaoService } from "../../../shared/services/solicitacaoService";
+import { userService } from "../../../shared/services/userService";
+import { ADMIN, isEquipeTecnica } from "../../../utils/perfis";
+import {
+  STATUS_META,
+  PRIORIDADE_META,
+  getStatusMeta,
+  getPrioridadeMeta,
+  isEncerrado,
+  formatarDataHora,
+  codigoCurto,
+  nomeTecnico,
+  idTecnico,
+  tipoChamado,
+  localChamado
+} from "../../../utils/chamados";
 
-const PRIORIDADE_META = {
-  BAIXA: { label: "Prioridade Baixa", badge: "bg-cream text-stone" },
-  MEDIA: { label: "Prioridade Média", badge: "bg-amber-50 text-amber-700 border border-amber-200/60" },
-  ALTA: { label: "Prioridade Alta", badge: "bg-orange-100 text-orange-800" },
-  URGENTE: { label: "Prioridade Urgente", badge: "bg-red-100 text-red-800" },
-};
+const fieldClass =
+  "w-full py-3 px-4 bg-[#FAF7F2] border border-[#241F1A]/10 rounded-2xl font-body text-sm text-[#241F1A] outline-none transition focus:border-[#F39400] focus:ring-4 focus:ring-[#F39400]/10 disabled:opacity-60 disabled:cursor-not-allowed [&>option]:bg-white";
+const readOnlyClass = `${fieldClass} bg-[#241F1A]/5 text-[#241F1A]/70`;
+const labelClass = "font-body text-sm text-[#241F1A]/80 mb-1.5 block";
+const sectionLabelClass =
+  "font-body text-xs font-semibold text-[#C96A00] uppercase tracking-wider mb-4 pb-2 border-b border-[#241F1A]/10";
 
-const formatDate = (dateString) => {
-  if (!dateString) return "—";
-  const date = new Date(dateString);
-  if (Number.isNaN(date.getTime())) return dateString;
+// O DTO pode mandar o anexo como texto (URL) ou objeto ({ url })
+const anexoUrl = (a) => (typeof a === "string" ? a : a?.url || a?.caminho || "");
 
-  return new Intl.DateTimeFormat("pt-BR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(date);
-};
-
-const isImageFile = (fileName = "") =>
-  /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i.test(fileName);
-
-const buildFileUrl = (url = "") => {
-  if (!url) return "";
-  if (url.startsWith("http://") || url.startsWith("https://")) return url;
-  return `${API_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
-};
-
-const ChamadoDetailPage = (props) => {
-  const { chamado: chamadoProp, onBack } = props;
+export default function ChamadoDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const user = useUserStore((state) => state.user); // Dados do usuário logado
