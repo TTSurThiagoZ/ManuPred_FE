@@ -167,6 +167,8 @@ export default function ChamadoDetailPage() {
     ? chamado.usuarioSolicitanteId === user?.id
     : !admin && !tecnico;
   const podeCancelar = chamado.status === "ABERTO" && (souSolicitante || admin);
+  // Técnico concluiu: o solicitante confirma e o chamado vai para "Finalizada"
+  const podeConfirmar = chamado.status === "CONCLUIDO" && (souSolicitante || admin);
   const anexos = (chamado.anexos || []).map(anexoUrl).filter(Boolean);
 
   return (
@@ -355,7 +357,19 @@ export default function ChamadoDetailPage() {
               </button>
             )}
 
-            {!admin && !tecnico && !podeCancelar && (
+            {podeConfirmar && (
+              <button
+                type="button"
+                onClick={() => executar(() => solicitacaoService.validar(id))}
+                disabled={saving}
+                className="w-full font-body text-sm font-semibold text-white bg-emerald-600 rounded-2xl px-5 py-3 hover:bg-emerald-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px]">task_alt</span>
+                Confirmar conclusão
+              </button>
+            )}
+
+            {!admin && !tecnico && !podeCancelar && !podeConfirmar && (
               <p className="font-body text-sm text-[#241F1A]/50">
                 {encerrado
                   ? "Este chamado já foi encerrado."
