@@ -32,7 +32,8 @@ export default function ChamadosPage() {
     try {
       // A requisição aciona automaticamente o interceptor e exibe o modal Lottie
       const data = await solicitacaoService.search({ page: 0, size: 50, sort: "dataAbertura,desc" });
-      setChamados(data.content || []);
+      // Chamado cancelado (apagado pelo usuário) não aparece mais na lista
+      setChamados((data.content || []).filter((c) => c.status !== "CANCELADO"));
     } catch (error) {
       console.error('Erro ao carregar solicitações:', error);
       setErro(error.response?.data?.message || error.message || "Erro desconhecido");
