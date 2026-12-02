@@ -18,9 +18,12 @@ if ("serviceWorker" in navigator) {
 
 // Se a página do login foi recarregada (F5), começa pela Splash ("/"), que depois volta para o /login.
 // Só vale para o recarregamento: abrir o /login pelo endereço ou pelo botão "Sair" não passa pela Splash.
+// BASE_URL é "/" rodando local e "/kipper/" na AWS, por isso o caminho é montado a partir dele.
+const raizDoSite = import.meta.env.BASE_URL; // termina sempre com "/"
 const tipoNavegacao = performance.getEntriesByType("navigation")[0]?.type;
-if (tipoNavegacao === "reload" && window.location.pathname === "/login") {
-  window.history.replaceState(null, "", "/");
+const caminhoAtual = window.location.pathname.replace(/\/+$/, "");
+if (tipoNavegacao === "reload" && caminhoAtual === `${raizDoSite}login`) {
+  window.history.replaceState(null, "", raizDoSite);
 }
 
 ReactDOM.createRoot(document.getElementById("root")).render(

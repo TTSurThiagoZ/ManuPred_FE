@@ -10,7 +10,7 @@ import { useUserStore } from "../../../store/user";
 import { solicitacaoService } from "../../../shared/services/solicitacaoService";
 import { api } from "../../../utils/api";
 import { userService } from "../../../shared/services/userService";
-import { ADMIN, isEquipeTecnica } from "../../../utils/perfis";
+import { ADMIN, isEquipeTecnica, getPerfil } from "../../../utils/perfis";
 import {
   STATUS_META,
   PRIORIDADE_META,
@@ -114,10 +114,20 @@ export default function ChamadoDetailPage() {
       return solicitacaoService.atualizarStatus(id, "EM_ANDAMENTO");
     });
 
-  function handleCancelar() {
+  // Cancela e volta para a lista, onde o chamado cancelado já não aparece
+  async function handleCancelar() {
     const confirmou = window.confirm("Tem certeza que deseja cancelar este chamado?");
     if (!confirmou) return;
-    alterarStatus("CANCELADO");
+    setSaving(true);
+    setAcaoErro("");
+    try {
+      await solicitacaoService.atualizarStatus(id, "CANCELADO");
+      navigate(getPerfil(user?.role).telaInicial, { replace: true });
+    } catch (err) {
+      console.error("Erro ao cancelar o chamado:", err);
+      setAcaoErro(err.response?.data?.message || err.message || "Não foi possível cancelar o chamado.");
+      setSaving(false);
+    }
   }
 
   if (error) {
