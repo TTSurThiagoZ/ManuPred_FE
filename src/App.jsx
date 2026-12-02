@@ -8,7 +8,16 @@ import OAuth2Page from './pages/oauth2/OAuth2Page';
 import ChamadosPage from './pages/chamados/ChamadosPage';
 import ChamadoDetailPage from './pages/chamados/[id]/ChamadoDetailPage';
 import NovoChamadoPage from './pages/novochamado/NovoChamadoPage';
+import PainelPage from './pages/painel/PainelPage';
+import FinalizadosPage from './pages/finalizados/FinalizadosPage';
+import TodosChamadosPage from './pages/todoschamados/TodosChamadosPage';
+import UsuariosPage from './pages/usuarios/UsuariosPage';
+import TiposLocaisPage from './pages/tiposlocais/TiposLocaisPage';
+import SetoresPage from './pages/setores/SetoresPage';
+import SlaPage from './pages/sla/SlaPage';
+import RelatoriosPage from './pages/relatorios/RelatoriosPage';
 import RotaProtegida from './shared/components/RotaProtegida';
+import { USUARIO, EQUIPE_TECNICA, ADMIN } from './utils/perfis';
 import { LoadingProvider } from './context/ContextProvider';
 import { Modal } from './shared/components/Modal';
 
@@ -28,20 +37,23 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/oauth2/redirect" element={<OAuth2Page />} />
 
-          {/* Usuário (qualquer perfil logado) */}
-          <Route path="/chamados" element={<RotaProtegida><ChamadosPage /></RotaProtegida>} />
-          <Route path="/chamados/novo" element={<RotaProtegida><NovoChamadoPage /></RotaProtegida>} />
+          {/* Usuário */}
+          <Route path="/chamados" element={<RotaProtegida permitido={[USUARIO]}><ChamadosPage /></RotaProtegida>} />
+          <Route path="/chamados/novo" element={<RotaProtegida permitido={[USUARIO, ADMIN]}><NovoChamadoPage /></RotaProtegida>} />
+          {/* Detalhe do chamado — qualquer perfil logado */}
           <Route path="/chamados/:id" element={<RotaProtegida><ChamadoDetailPage /></RotaProtegida>} />
 
-          {/* Telas de técnico/admin (Painel, Finalizados, Todos os Chamados, Usuários):
-              os arquivos existem em src/pages, mas importam funções que faltam no
-              src/utils/chamados.js do repositório (getStatusMeta, formatarData...) e
-              quebrariam o build. Até o utils certo subir, mandam para /chamados
-              (sem isso o técnico/admin ficaria preso num loop entre / e /painel). */}
-          <Route path="/painel" element={<Navigate to="/chamados" replace />} />
-          <Route path="/finalizados" element={<Navigate to="/chamados" replace />} />
-          <Route path="/todoschamados" element={<Navigate to="/chamados" replace />} />
-          <Route path="/usuarios" element={<Navigate to="/chamados" replace />} />
+          {/* Técnico e supervisor */}
+          <Route path="/painel" element={<RotaProtegida permitido={EQUIPE_TECNICA}><PainelPage /></RotaProtegida>} />
+          <Route path="/finalizados" element={<RotaProtegida permitido={EQUIPE_TECNICA}><FinalizadosPage /></RotaProtegida>} />
+
+          {/* Admin */}
+          <Route path="/todoschamados" element={<RotaProtegida permitido={[ADMIN]}><TodosChamadosPage /></RotaProtegida>} />
+          <Route path="/usuarios" element={<RotaProtegida permitido={[ADMIN]}><UsuariosPage /></RotaProtegida>} />
+          <Route path="/tiposlocais" element={<RotaProtegida permitido={[ADMIN]}><TiposLocaisPage /></RotaProtegida>} />
+          <Route path="/setores" element={<RotaProtegida permitido={[ADMIN]}><SetoresPage /></RotaProtegida>} />
+          <Route path="/sla" element={<RotaProtegida permitido={[ADMIN]}><SlaPage /></RotaProtegida>} />
+          <Route path="/relatorios" element={<RotaProtegida permitido={[ADMIN]}><RelatoriosPage /></RotaProtegida>} />
 
           {/* Redirecionamento de segurança para rotas desconhecidas */}
           <Route path="*" element={<Navigate to="/" replace />} />
