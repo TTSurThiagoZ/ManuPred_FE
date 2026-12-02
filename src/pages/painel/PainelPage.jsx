@@ -1,4 +1,4 @@
-// Painel de Chamados (Kanban) — rota: /painel (TECNICO_ROLE)
+// Painel de Chamados (Kanban) — rota: /painel (FUNCIONARIO_ROLE e SUPERVISOR_ROLE)
 // Mostra os chamados da API em colunas por status. Arrastar um card para outra coluna muda o status.
 
 import { useEffect, useState } from "react";
@@ -16,6 +16,7 @@ import {
   idTecnico,
   tituloChamado,
   iniciais,
+  tipoChamado
 } from "../../utils/chamados";
 
 // Colunas do Kanban na ordem do fluxo (enums da API)
@@ -87,19 +88,19 @@ export default function PainelPage() {
     <Layout>
       <div className="flex flex-col w-full px-8 py-10 gap-6">
         <div>
-          <h1 className="font-serif text-4xl text-white mb-2">Painel de Chamados</h1>
-          <p className="font-body text-sm text-white/50">
+          <h1 className="font-serif text-4xl text-[#241F1A] mb-2">Painel de Chamados</h1>
+          <p className="font-body text-sm text-[#241F1A]/50">
             Arraste um card para outra coluna para mudar o status — inclusive para reabrir um concluído.
           </p>
         </div>
 
         {erro && (
           <div className="bg-red-500/10 border border-red-400/20 rounded-2xl px-5 py-4">
-            <p className="font-body text-sm text-red-200 font-semibold mb-1">Não foi possível carregar os chamados</p>
-            <p className="font-body text-xs text-red-300/80 mb-3">{erro}</p>
+            <p className="font-body text-sm text-red-700 font-semibold mb-1">Não foi possível carregar os chamados</p>
+            <p className="font-body text-xs text-red-600/80 mb-3">{erro}</p>
             <button
               onClick={carregarChamados}
-              className="font-body text-xs font-semibold text-red-200 border border-red-400/30 rounded-full px-3 py-1.5 hover:bg-red-500/10 transition-colors cursor-pointer"
+              className="font-body text-xs font-semibold text-red-700 border border-red-400/30 rounded-full px-3 py-1.5 hover:bg-red-500/10 transition-colors cursor-pointer"
             >
               Tentar de novo
             </button>
@@ -107,7 +108,7 @@ export default function PainelPage() {
         )}
 
         {acaoErro && (
-          <div className="p-4 bg-red-500/10 border border-red-400/20 text-red-300 rounded-2xl text-sm font-body">
+          <div className="p-4 bg-red-500/10 border border-red-400/20 text-red-600 rounded-2xl text-sm font-body">
             {acaoErro}
           </div>
         )}
@@ -130,8 +131,8 @@ export default function PainelPage() {
                 }`}
               >
                 <div className="flex items-center justify-between px-1">
-                  <h2 className="font-body text-sm font-semibold text-white">{getStatusMeta(colKey).label}</h2>
-                  <span className="font-body text-xs text-white/60 bg-[#1C1814] border border-white/10 rounded-full w-6 h-6 flex items-center justify-center">
+                  <h2 className="font-body text-sm font-semibold text-[#241F1A]">{getStatusMeta(colKey).label}</h2>
+                  <span className="font-body text-xs text-[#241F1A]/60 bg-white border border-[#241F1A]/10 rounded-full w-6 h-6 flex items-center justify-center">
                     {colTickets.length}
                   </span>
                 </div>
@@ -154,35 +155,35 @@ export default function PainelPage() {
                         }}
                         onDoubleClick={() => navigate(`/chamados/${t.id}`)}
                         onAnimationEnd={() => setJustMovedId((cur) => (cur === t.id ? null : cur))}
-                        className={`bg-[#1C1814] rounded-2xl p-4 border select-none transition-all duration-150 ${
+                        className={`bg-white rounded-2xl p-4 border select-none transition-all duration-150 ${
                           sendoArrastado
-                            ? "opacity-40 scale-95 border-dashed border-white/30 cursor-grabbing"
-                            : `cursor-grab hover:-translate-y-0.5 ${meu ? "border-[#F39400]/50" : "border-white/10"}`
+                            ? "opacity-40 scale-95 border-dashed border-[#241F1A]/30 cursor-grabbing"
+                            : `cursor-grab hover:-translate-y-0.5 ${meu ? "border-[#F39400]/50" : "border-[#241F1A]/10"}`
                         } ${acabouDeChegar ? "animate-[cardDrop_0.4s_ease-out]" : ""}`}
                       >
                         <div className="flex items-center justify-between gap-1.5 mb-1.5">
-                          <span className="font-body text-xs text-white/40">#{codigoCurto(t.id)}</span>
+                          <span className="font-body text-xs text-[#241F1A]/40">#{codigoCurto(t.id)}</span>
                           {prioridade && (
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${prioridade.badge}`}>
                               {prioridade.label}
                             </span>
                           )}
                         </div>
-                        <p className="font-body text-sm font-semibold text-white leading-snug mb-2">{tituloChamado(t)}</p>
+                        <p className="font-body text-sm font-semibold text-[#241F1A] leading-snug mb-2">{tituloChamado(t)}</p>
                         <div className="flex flex-wrap gap-1.5 mb-3">
-                          {t.tipo && (
-                            <span className="font-body text-[11px] text-white/60 bg-white/5 rounded-full px-2 py-0.5">{t.tipo}</span>
+                          {tipoChamado(t) && (
+                            <span className="font-body text-[11px] text-[#241F1A]/60 bg-[#241F1A]/5 rounded-full px-2 py-0.5">{tipoChamado(t)}</span>
                           )}
                           {t.localizacaoProblema && (
-                            <span className="font-body text-[11px] text-white/60 bg-white/5 rounded-full px-2 py-0.5">📍 {t.localizacaoProblema}</span>
+                            <span className="font-body text-[11px] text-[#241F1A]/60 bg-[#241F1A]/5 rounded-full px-2 py-0.5">📍 {t.localizacaoProblema}</span>
                           )}
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="font-body text-[11px] text-white/40">{formatarData(t.dataAbertura)}</span>
+                          <span className="font-body text-[11px] text-[#241F1A]/40">{formatarData(t.dataAbertura)}</span>
                           <span
                             title={responsavel ?? "Sem responsável"}
                             className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                              meu ? "bg-[#F39400] text-[#241F1A]" : "bg-white/10 text-white/60"
+                              meu ? "bg-[#F39400] text-[#241F1A]" : "bg-[#241F1A]/10 text-[#241F1A]/60"
                             }`}
                           >
                             {iniciais(responsavel)}
@@ -201,7 +202,7 @@ export default function PainelPage() {
                         {colKey === "EM_ANDAMENTO" && meu && (
                           <button
                             onClick={() => concluirChamado(t.id)}
-                            className="w-full mt-3 font-body text-xs font-semibold text-emerald-200 bg-emerald-500/15 border border-emerald-400/20 rounded-full py-1.5 hover:bg-emerald-500/25 transition-colors cursor-pointer"
+                            className="w-full mt-3 font-body text-xs font-semibold text-emerald-700 bg-emerald-500/15 border border-emerald-400/20 rounded-full py-1.5 hover:bg-emerald-500/25 transition-colors cursor-pointer"
                           >
                             Marcar como concluído
                           </button>
@@ -211,8 +212,8 @@ export default function PainelPage() {
                   })}
 
                   {colTickets.length === 0 && (
-                    <div className="border border-dashed border-white/10 rounded-2xl p-4 text-center">
-                      <p className="font-body text-xs text-white/30">Vazio</p>
+                    <div className="border border-dashed border-[#241F1A]/10 rounded-2xl p-4 text-center">
+                      <p className="font-body text-xs text-[#241F1A]/30">Vazio</p>
                     </div>
                   )}
                 </div>
@@ -221,7 +222,7 @@ export default function PainelPage() {
           })}
         </div>
 
-        <p className="font-body text-xs text-white/30">Dica: dê dois cliques num card para abrir os detalhes.</p>
+        <p className="font-body text-xs text-[#241F1A]/30">Dica: dê dois cliques num card para abrir os detalhes.</p>
       </div>
     </Layout>
   );

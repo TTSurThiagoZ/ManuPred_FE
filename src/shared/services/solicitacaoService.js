@@ -1,3 +1,5 @@
+// Service de chamados — /api/v1/solicitacoes (busca, detalhe, criação, status, prioridade, técnico).
+
 import { api } from "../../utils/api";
 
 
@@ -12,6 +14,13 @@ export const solicitacaoService = {
     return response.data; // PageSolicitacaoResponseDTO
   },
 
+  // GET /api/v1/solicitacoes/relatorios?inicio=...&fim=...
+  // Retorna { totalChamados, tempoMedioResolucaoDias, tipoMaisFrequente, tipoMaisFrequenteQtd, rejeitados, percentualRejeitados }
+  relatorio: async (params = {}) => {
+    const response = await api.get('/api/v1/solicitacoes/relatorios', { params });
+    return response.data; // RelatorioDTO
+  },
+
   // GET /api/v1/solicitacoes/{id}
   buscarPorId: async (id) => {
     const response = await api.get(`/api/v1/solicitacoes/${id}`);
@@ -20,17 +29,19 @@ export const solicitacaoService = {
 
   /**
    * POST /api/v1/solicitacoes (multipart/form-data)
-   * @param {Object} dados - { tipo, localizacaoProblema, descricao, numeroPatrimonio }
+   * @param {Object} dados - { tipoId, localId, localizacaoProblema, descricao, numeroPatrimonio }
    * @param {File[]} anexos - Array de arquivos (opcional)
    */
   criar: async (dados, anexos = []) => {
     const formData = new FormData();
-    
-    // O backend espera o DTO de dados serializado como JSON dentro do Multipart
-    formData.append(
-      'dados',
-      new Blob([JSON.stringify(dados)], { type: 'application/json' })
-    );
+
+    // O backend espera cada campo separado (tipoId, localId, localizacaoProblema, descricao, numeroPatrimonio)
+    // e não mais um JSON "dados". Campos vazios não são enviados.
+    Object.entries(dados).forEach(([campo, valor]) => {
+      if (valor !== null && valor !== undefined && valor !== '') {
+        formData.append(campo, valor);
+      }
+    });
 
     // Anexa os arquivos selecionados
     if (anexos && anexos.length > 0) {

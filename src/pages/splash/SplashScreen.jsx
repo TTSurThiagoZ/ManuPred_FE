@@ -1,13 +1,20 @@
-import { useEffect } from 'react';
+// Splash — rota: / (público)
+// Mostra a marca por 1 segundo e manda para a tela inicial da role ou para o /login.
+
+import { useEffect, useState } from 'react';
 import { useUserStore } from '../../store/user';
 import { useNavigate } from 'react-router-dom';
 import { getPerfil } from '../../utils/perfis';
 
 export default function SplashScreen() {
   const fetchMe = useUserStore((state) => state.fetchMe);
-  
+  const [carregando, setCarregando] = useState(false); // dispara o preenchimento da linha
+
   const navigate = useNavigate();
   useEffect(() => {
+    // Começa a encher a linha logo depois de aparecer na tela
+    const inicio = requestAnimationFrame(() => setCarregando(true));
+
     const timer = setTimeout(() => {
       if (!localStorage.getItem('token')) { navigate('/login', { replace: true }); return; }
       fetchMe()
@@ -16,8 +23,11 @@ export default function SplashScreen() {
     }, 1000); // Executa após 1 segundo (1000 ms)
 
     // Limpa o temporizador se o componente for desmontado antes de 1s
-    return () => clearTimeout(timer);
-  }, [fetchMe]);
+    return () => {
+      cancelAnimationFrame(inicio);
+      clearTimeout(timer);
+    };
+  }, [fetchMe, navigate]);
 
   return (
     <div className="relative min-h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-[#241F1A]">

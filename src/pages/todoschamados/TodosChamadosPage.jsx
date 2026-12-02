@@ -21,8 +21,8 @@ import {
 const PAGE_SIZE = 20;
 
 const fieldClass =
-  "w-full sm:w-56 py-3 px-4 bg-[#1C1814] border border-white/10 rounded-2xl font-body text-sm text-white outline-none transition focus:border-[#F39400] focus:ring-4 focus:ring-[#F39400]/10 [&>option]:bg-[#1C1814]";
-const thClass = "font-body text-xs font-semibold text-white/50 uppercase tracking-wide px-5 py-3";
+  "w-full sm:w-56 py-3 px-4 bg-white border border-[#241F1A]/10 rounded-2xl font-body text-sm text-[#241F1A] outline-none transition focus:border-[#F39400] focus:ring-4 focus:ring-[#F39400]/10 [&>option]:bg-white";
+const thClass = "font-body text-xs font-semibold text-[#241F1A]/50 uppercase tracking-wide px-5 py-3";
 
 export default function TodosChamadosPage() {
   const navigate = useNavigate();
@@ -70,8 +70,8 @@ export default function TodosChamadosPage() {
     <Layout>
       <div className="flex flex-col w-full px-8 md:px-16 py-12 gap-8 max-w-6xl mx-auto">
         <div>
-          <h1 className="font-serif text-4xl text-white mb-2">Todos os Chamados</h1>
-          <p className="font-body text-sm text-white/50">
+          <h1 className="font-serif text-4xl text-[#241F1A] mb-2">Todos os Chamados</h1>
+          <p className="font-body text-sm text-[#241F1A]/50">
             Visão geral de todos os chamados do sistema, de qualquer setor ou funcionário.
           </p>
         </div>
@@ -79,8 +79,8 @@ export default function TodosChamadosPage() {
         <AbasAdmin />
 
         <div className="bg-[#F39400]/10 border border-[#F39400]/20 rounded-2xl px-5 py-3.5 flex items-start gap-3">
-          <span className="material-symbols-outlined text-[#F39400] text-[18px] mt-0.5">info</span>
-          <p className="font-body text-sm text-white/80">
+          <span className="material-symbols-outlined text-[#C96A00] text-[18px] mt-0.5">info</span>
+          <p className="font-body text-sm text-[#241F1A]/80">
             Como administrador, você pode reatribuir ou cancelar qualquer chamado do sistema.
           </p>
         </div>
@@ -113,11 +113,11 @@ export default function TodosChamadosPage() {
 
         {erro && (
           <div className="bg-red-500/10 border border-red-400/20 rounded-2xl px-5 py-4">
-            <p className="font-body text-sm text-red-200 font-semibold mb-1">Não foi possível carregar os chamados</p>
-            <p className="font-body text-xs text-red-300/80 mb-3">{erro}</p>
+            <p className="font-body text-sm text-red-700 font-semibold mb-1">Não foi possível carregar os chamados</p>
+            <p className="font-body text-xs text-red-600/80 mb-3">{erro}</p>
             <button
               onClick={carregarChamados}
-              className="font-body text-xs font-semibold text-red-200 border border-red-400/30 rounded-full px-3 py-1.5 hover:bg-red-500/10 transition-colors cursor-pointer"
+              className="font-body text-xs font-semibold text-red-700 border border-red-400/30 rounded-full px-3 py-1.5 hover:bg-red-500/10 transition-colors cursor-pointer"
             >
               Tentar de novo
             </button>
@@ -125,15 +125,15 @@ export default function TodosChamadosPage() {
         )}
 
         {acaoErro && (
-          <div className="p-4 bg-red-500/10 border border-red-400/20 text-red-300 rounded-2xl text-sm font-body">
+          <div className="p-4 bg-red-500/10 border border-red-400/20 text-red-600 rounded-2xl text-sm font-body">
             {acaoErro}
           </div>
         )}
 
-        <div className="bg-[#1C1814] rounded-2xl border border-white/10 overflow-x-auto">
+        <div className="bg-white rounded-2xl border border-[#241F1A]/10 overflow-x-auto">
           <table className="w-full text-left min-w-[760px]">
             <thead>
-              <tr className="border-b border-white/10 bg-white/[0.03]">
+              <tr className="border-b border-[#241F1A]/10 bg-[#241F1A]/[0.03]">
                 <th className={thClass}>Código</th>
                 <th className={thClass}>Título</th>
                 <th className={thClass}>Status</th>
@@ -152,12 +152,12 @@ export default function TodosChamadosPage() {
                   <tr
                     key={c.id}
                     onClick={() => navigate(`/chamados/${c.id}`)}
-                    className="border-b border-white/5 last:border-0 hover:bg-white/[0.03] transition-colors cursor-pointer"
+                    className="border-b border-[#241F1A]/5 last:border-0 hover:bg-[#241F1A]/[0.03] transition-colors cursor-pointer"
                   >
-                    <td className="px-5 py-4 font-body text-sm text-white/50">#{codigoCurto(c.id)}</td>
-                    <td className="px-5 py-4 font-body text-sm text-white">
+                    <td className="px-5 py-4 font-body text-sm text-[#241F1A]/50">#{codigoCurto(c.id)}</td>
+                    <td className="px-5 py-4 font-body text-sm text-[#241F1A]">
                       {tituloChamado(c)}
-                      <span className="block text-xs text-white/40">{c.usuarioSolicitanteNome}</span>
+                      <span className="block text-xs text-[#241F1A]/40">{c.usuarioSolicitanteNome}</span>
                     </td>
                     <td className="px-5 py-4">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${meta.badge}`}>{meta.label}</span>
@@ -166,11 +166,11 @@ export default function TodosChamadosPage() {
                       {prioridadeMeta ? (
                         <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${prioridadeMeta.badge}`}>{prioridadeMeta.label}</span>
                       ) : (
-                        <span className="font-body text-sm text-white/30">—</span>
+                        <span className="font-body text-sm text-[#241F1A]/30">—</span>
                       )}
                     </td>
-                    <td className="px-5 py-4 font-body text-sm text-white/60">{nomeTecnico(c) ?? "—"}</td>
-                    <td className="px-5 py-4 font-body text-sm text-white/60">{formatarData(c.dataAbertura)}</td>
+                    <td className="px-5 py-4 font-body text-sm text-[#241F1A]/60">{nomeTecnico(c) ?? "—"}</td>
+                    <td className="px-5 py-4 font-body text-sm text-[#241F1A]/60">{formatarData(c.dataAbertura)}</td>
                     <td className="px-5 py-4">
                       <div className="flex gap-2">
                         {/* Reatribuir abre o detalhe, onde o admin escolhe o técnico */}
@@ -180,7 +180,7 @@ export default function TodosChamadosPage() {
                             e.stopPropagation();
                             navigate(`/chamados/${c.id}`);
                           }}
-                          className="font-body text-xs font-semibold text-white/70 border border-white/15 rounded-full px-3 py-1.5 hover:bg-white/5 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                          className="font-body text-xs font-semibold text-[#241F1A]/70 border border-[#241F1A]/15 rounded-full px-3 py-1.5 hover:bg-[#241F1A]/5 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                         >
                           Reatribuir
                         </button>
@@ -190,7 +190,7 @@ export default function TodosChamadosPage() {
                             e.stopPropagation();
                             cancelarChamado(c);
                           }}
-                          className="font-body text-xs font-semibold text-red-300 border border-red-400/25 rounded-full px-3 py-1.5 hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                          className="font-body text-xs font-semibold text-red-600 border border-red-400/25 rounded-full px-3 py-1.5 hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                         >
                           Cancelar
                         </button>
@@ -202,7 +202,7 @@ export default function TodosChamadosPage() {
 
               {pagina && chamados.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-5 py-10 text-center font-body text-sm text-white/50">
+                  <td colSpan={7} className="px-5 py-10 text-center font-body text-sm text-[#241F1A]/50">
                     Nenhum chamado encontrado.
                   </td>
                 </tr>
@@ -213,11 +213,11 @@ export default function TodosChamadosPage() {
 
         {/* Paginação */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-4 font-body text-sm text-white/60">
+          <div className="flex items-center justify-center gap-4 font-body text-sm text-[#241F1A]/60">
             <button
               disabled={page === 0}
               onClick={() => setPage((p) => p - 1)}
-              className="px-3 py-1.5 rounded-full border border-white/10 hover:bg-white/5 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+              className="px-3 py-1.5 rounded-full border border-[#241F1A]/10 hover:bg-[#241F1A]/5 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
             >
               ← Anterior
             </button>
@@ -225,7 +225,7 @@ export default function TodosChamadosPage() {
             <button
               disabled={page + 1 >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="px-3 py-1.5 rounded-full border border-white/10 hover:bg-white/5 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+              className="px-3 py-1.5 rounded-full border border-[#241F1A]/10 hover:bg-[#241F1A]/5 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
             >
               Próxima →
             </button>

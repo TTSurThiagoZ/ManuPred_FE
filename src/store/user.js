@@ -1,3 +1,6 @@
+// Store do usuário logado (Zustand) — usada por todas as telas.
+// fetchMe carrega o /me, login salva o token e logout limpa a sessão.
+
 import { create } from 'zustand'
 import { api } from '../utils/api'
 import { authService } from '../shared/services/authService'

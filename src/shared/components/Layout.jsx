@@ -7,6 +7,7 @@ import { useUserStore } from '../../store/user';
 import { getPerfil } from '../../utils/perfis';
 import { iniciais } from '../../utils/chamados';
 import { ativarNotificacoes } from '../../firebase';
+import { modoDemoAtivo } from '../../demo/modoDemo';
 
 // Para pedir a permissão de notificação só uma vez por carregamento do site
 let notificacoesAtivadas = false;
@@ -22,7 +23,7 @@ export default function Layout({ children }) {
 
   // Depois do login, ativa as notificações push do Firebase
   useEffect(() => {
-    if (!user || notificacoesAtivadas) return;
+    if (!user || notificacoesAtivadas || modoDemoAtivo) return;
     notificacoesAtivadas = true;
     ativarNotificacoes();
   }, [user]);
@@ -34,7 +35,7 @@ export default function Layout({ children }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#241F1A] font-body text-white/80">
+    <div className="min-h-screen bg-[#FAF7F2] font-body text-[#241F1A]/80">
       {/* Menu lateral */}
       <aside className="fixed left-0 top-0 h-full w-20 bg-[#1C1814] border-r border-white/10 z-50 flex flex-col items-center py-6">
         <img src={`${import.meta.env.BASE_URL}kipper-logo.svg`} alt="Kipper" className="w-9 h-9 mb-8" />
@@ -48,7 +49,7 @@ export default function Layout({ children }) {
               className={`flex items-center justify-center w-full py-3 rounded-2xl transition-all cursor-pointer ${
                 item.path === location.pathname
                   ? 'bg-[#F39400] text-[#241F1A] shadow-md shadow-[#F39400]/20'
-                  : 'text-white/50 hover:bg-white/5 hover:text-white'
+                  : 'text-[#241F1A]/50 hover:bg-[#241F1A]/5 hover:text-[#241F1A]'
               }`}
             >
               <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
@@ -59,7 +60,7 @@ export default function Layout({ children }) {
         <button
           onClick={handleSair}
           title="Sair"
-          className="mt-auto flex items-center justify-center w-12 py-3 rounded-2xl text-white/40 hover:bg-red-500/10 hover:text-red-300 transition-colors cursor-pointer"
+          className="mt-auto flex items-center justify-center w-12 py-3 rounded-2xl text-[#241F1A]/40 hover:bg-red-500/10 hover:text-red-600 transition-colors cursor-pointer"
         >
           <span className="material-symbols-outlined text-[20px]">logout</span>
         </button>
@@ -67,13 +68,13 @@ export default function Layout({ children }) {
 
       <div className="pl-20">
         {/* Topo */}
-        <header className="fixed top-0 left-20 right-0 h-16 bg-[#1C1814]/90 backdrop-blur-md border-b border-white/10 z-40 flex items-center justify-between px-8">
-          <span className="font-serif text-lg text-white">Gestão de Manutenção</span>
+        <header className="fixed top-0 left-20 right-0 h-16 bg-white/90 backdrop-blur-md border-b border-[#241F1A]/10 z-40 flex items-center justify-between px-8">
+          <span className="font-serif text-lg text-[#241F1A]">Gestão de Manutenção</span>
 
           <div className="flex items-center gap-4 relative">
             <div className="text-right hidden sm:block">
-              <p className="font-body text-sm font-semibold text-white">{user?.nome ?? 'Usuário'}</p>
-              <p className="font-body text-xs text-white/50">{perfil.label}</p>
+              <p className="font-body text-sm font-semibold text-[#241F1A]">{user?.nome ?? 'Usuário'}</p>
+              <p className="font-body text-xs text-[#241F1A]/50">{perfil.label}</p>
             </div>
 
             <button
@@ -85,14 +86,14 @@ export default function Layout({ children }) {
             </button>
 
             {showMenu && (
-              <div className="absolute top-12 right-0 w-56 bg-[#1C1814] rounded-2xl border border-white/10 shadow-xl shadow-black/40 z-50 overflow-hidden">
-                <div className="px-4 py-3 border-b border-white/10">
-                  <p className="font-body text-sm font-semibold text-white">{user?.nome}</p>
-                  <p className="font-body text-xs text-white/50 truncate">{user?.email}</p>
+              <div className="absolute top-12 right-0 w-56 bg-white rounded-2xl border border-[#241F1A]/10 shadow-xl shadow-black/10 z-50 overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#241F1A]/10">
+                  <p className="font-body text-sm font-semibold text-[#241F1A]">{user?.nome}</p>
+                  <p className="font-body text-xs text-[#241F1A]/50 truncate">{user?.email}</p>
                 </div>
                 <button
                   onClick={handleSair}
-                  className="w-full text-left px-4 py-3 font-body text-sm text-red-300 hover:bg-red-500/10 transition-colors cursor-pointer"
+                  className="w-full text-left px-4 py-3 font-body text-sm text-red-600 hover:bg-red-500/10 transition-colors cursor-pointer"
                 >
                   Sair
                 </button>

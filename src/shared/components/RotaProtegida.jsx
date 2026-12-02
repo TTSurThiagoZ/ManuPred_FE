@@ -23,7 +23,7 @@ export default function RotaProtegida({ permitido, children }) {
   if (!token) return <Navigate to="/login" replace />;
 
   // Enquanto o /me carrega, o Modal global de loading já aparece por cima
-  if (verificando) return <div className="min-h-screen bg-[#241F1A]" />;
+  if (verificando) return <div className="min-h-screen bg-[#FAF7F2]" />;
 
   if (!user) return <Navigate to="/login" replace />;
 
