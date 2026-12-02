@@ -10,7 +10,7 @@ import "./demo/modoDemo";
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register("/firebase-messaging-sw.js")
+      .register(`${import.meta.env.BASE_URL}firebase-messaging-sw.js`)
       .then((reg) => console.log("SW registrado:", reg))
       .catch((err) => console.error("Erro ao registrar SW:", err));
   });

@@ -31,20 +31,12 @@ jobs:
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Build da Imagem Docker
-        run: docker build -t fiecpa2026 .
+        run: |
+          docker build \
+            --build-arg VITE_APP_PUBLIC_URL="/kipper" \
+            -t kipeerfe:v2 .
 
       - name: Tag e Push da Imagem
         run: |
-          docker tag fiecpa2026 ${{ secrets.DOCKER_USERNAME }}/kipperfe:latest
-          docker push ${{ secrets.DOCKER_USERNAME }}/kipperfe:latest
-
-  # Job 3: Implantação no Kubernetes via Runner Self-Hosted
-  deploy-k8s:
-    runs-on: self-hosted
-    needs: docker-build
-    steps:
-      - name: Checkout do código
-        uses: actions/checkout@v4
-
-      - name: Aplicar Manifestos no Kubernetes
-        run: kubectl apply -f k8s/deployment.yaml
+          docker tag kipeerfe:v2 ${{ secrets.DOCKER_USERNAME }}/kipperfe:v2
+          docker push ${{ secrets.DOCKER_USERNAME }}/kipperfe:v2

@@ -37,8 +37,8 @@ export default function Layout({ children }) {
   return (
     <div className="min-h-screen bg-[#FAF7F2] font-body text-[#241F1A]/80">
       {/* Menu lateral */}
-      <aside className="fixed left-0 top-0 h-full w-20 bg-white border-r border-[#241F1A]/10 z-50 flex flex-col items-center py-6">
-        <img src="/kipper-logo.svg" alt="Manutenção Predial" className="w-9 h-9 mb-8" />
+      <aside className="fixed left-0 top-0 h-full w-20 bg-[#1C1814] border-r border-white/10 z-50 flex flex-col items-center py-6">
+        <img src={`${import.meta.env.BASE_URL}kipper-logo.svg`} alt="Kipper" className="w-9 h-9 mb-8" />
 
         <nav className="flex flex-col gap-3 w-full px-3">
           {perfil.menu.map((item) => (

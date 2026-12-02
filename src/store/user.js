@@ -5,15 +5,25 @@ import { create } from 'zustand'
 import { api } from '../utils/api'
 import { authService } from '../shared/services/authService'
 
-// Mensagem amigável a partir do erro do Axios
-const mensagemErro = (err) => err.response?.data?.message || err.message || 'Erro desconhecido'
-
 export const useUserStore = create((set, get) => ({
   user: null,
   loading: false,
   error: null,
 
-  // Retorna o usuário ou lança o erro (a Splash usa isso para decidir entre a tela inicial e o /login)
+  // Define token e dados de uma vez (ideal no login)
+  setAuth: (token, user) => {
+    if (token) localStorage.setItem('token', token)
+    set({ token, user })
+  },
+
+  // Login com e-mail e senha: salva o token e carrega o /me (devolve o usuário)
+  login: async (credentials) => {
+    const { token } = await authService.login(credentials)
+    localStorage.setItem('token', token)
+    return get().fetchMe()
+  },
+
+  // Carrega o usuário logado; devolve o usuário ou lança o erro (quem chama decide o que fazer)
   fetchMe: async () => {
     set({ loading: true, error: null })
     try {
@@ -21,21 +31,10 @@ export const useUserStore = create((set, get) => ({
       set({ user: response.data, loading: false })
       return response.data
     } catch (err) {
-      set({ user: null, error: mensagemErro(err), loading: false })
-      throw err
-    }
-  },
-
-  // Login com e-mail e senha: salva o token e já carrega o /me
-  login: async ({ email, password }) => {
-    set({ loading: true, error: null })
-    try {
-      const { token } = await authService.login({ email, password })
-      localStorage.setItem('token', token)
-      return await get().fetchMe()
-    } catch (err) {
-      localStorage.removeItem('token')
-      set({ error: mensagemErro(err), loading: false })
+      set({
+        error: err.response?.data?.message || err.message || 'Erro desconhecido',
+        loading: false
+      })
       throw err
     }
   },

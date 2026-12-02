@@ -36,7 +36,7 @@ export async function ativarNotificacoes() {
     }
 
     // Mesmo arquivo que o main.jsx registra (se já estiver registrado, o navegador reaproveita)
-    const registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+    const registration = await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}firebase-messaging-sw.js`);
 
     const messaging = getMessaging(app);
     const token = await getToken(messaging, {
@@ -48,7 +48,7 @@ export async function ativarNotificacoes() {
     onMessage(messaging, (payload) => {
       console.log("Notificação recebida:", payload);
       const { title, body } = payload.notification || {};
-      if (title) new Notification(title, { body, icon: "/kipper-logo.svg" });
+      if (title) new Notification(title, { body, icon: `${import.meta.env.BASE_URL}kipper-logo.svg` });
     });
 
     localStorage.setItem("fcmToken", token);
