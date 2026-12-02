@@ -1,9 +1,19 @@
 // Perfis de acesso (roles vindas do /api/v1/users/me): nome, tela inicial e menu lateral de cada um.
 // Usado pelo Layout (menu), pela RotaProtegida e pelas telas de login/splash.
+// Roles da API: USER_ROLE, FUNCIONARIO_ROLE (técnico), SUPERVISOR_ROLE e ADMIN_ROLE.
 
 export const USUARIO = "USER_ROLE";
-export const TECNICO = "TECNICO_ROLE";
+export const TECNICO = "FUNCIONARIO_ROLE";
+export const SUPERVISOR = "SUPERVISOR_ROLE";
 export const ADMIN = "ADMIN_ROLE";
+
+// Quem atende chamados (vê o painel Kanban e os finalizados)
+export const EQUIPE_TECNICA = [TECNICO, SUPERVISOR];
+
+const menuTecnico = [
+  { icon: "view_kanban", label: "Painel de Chamados", path: "/painel" },
+  { icon: "task_alt", label: "Finalizados", path: "/finalizados" },
+];
 
 export const PERFIS = {
   [USUARIO]: {
@@ -17,10 +27,12 @@ export const PERFIS = {
   [TECNICO]: {
     label: "Técnico",
     telaInicial: "/painel",
-    menu: [
-      { icon: "view_kanban", label: "Painel de Chamados", path: "/painel" },
-      { icon: "task_alt", label: "Finalizados", path: "/finalizados" },
-    ],
+    menu: menuTecnico,
+  },
+  [SUPERVISOR]: {
+    label: "Supervisor",
+    telaInicial: "/painel",
+    menu: menuTecnico,
   },
   [ADMIN]: {
     label: "Administrador",
@@ -37,3 +49,5 @@ export const PERFIS = {
 export function getPerfil(role) {
   return PERFIS[role] ?? PERFIS[USUARIO];
 }
+
+export const isEquipeTecnica = (role) => EQUIPE_TECNICA.includes(role);

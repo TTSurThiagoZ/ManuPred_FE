@@ -1,9 +1,10 @@
+// Instância Axios usada por todos os services (baseURL + token Bearer do localStorage).
+
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
 export const api = axios.create({
-  baseURL: API_BASE_URL ||'http://localhost:8080',
+  // Endereço do back-end vem do .env (VITE_API_BASE_URL); se não estiver lá, usa o servidor antigo
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://10.5.36.6:8080',
 });
 
 // Interceptor de Requisição: Injeta o Token JWT imediatamente
